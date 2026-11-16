@@ -6,6 +6,7 @@
 (function(root){
 'use strict';
 const scenarios=[
+ {id:'base',name:'Base case: everything is fine',local:.01,fx:0,dollar:.0125,recovery:null,redemption:10,haircut:0,policy:'Markets remain calm. Local bonds earn 1% in local currency, the exchange rate stays unchanged, and USD bonds earn 1.25%. Withdrawals are paid without a sale discount.'},
  {id:'stabilization',name:'Stabilization',local:.03,fx:.03,dollar:.05,recovery:null,redemption:10,haircut:0,policy:'Credible official financing and bank support restore confidence. Local rates ease and the currency strengthens.'},
  {id:'sudden',name:'Sudden stop',local:-.08,fx:-.15,dollar:-.12,recovery:null,redemption:20,haircut:.05,policy:'Dollar funding dries up. The central bank raises rates and sells reserves. Borrower stress and sovereign spreads rise.'},
  {id:'restructuring',name:'Restructuring',local:-.15,fx:-.25,dollar:-.40,recovery:.60,redemption:30,haircut:.15,policy:'Official talks delay repayment. The USD sovereign bond recovers 60% of its initial value and a covered CDS credit event settles.'}
@@ -32,6 +33,34 @@ function outcome(a,b,l,h,p,scenario='sudden'){
  return {scenario:s.id,cash,fxCost,cdsCost,financeCost,cost,collateral,liquid,localReturn,localMark,dollarMark,markedBonds,shortfall,soldMark,saleProceeds,saleLoss,unmet,paid,fxPayoff,cdsPayoff,investmentNav,investmentReturn:investmentNav-100,remainingNav:investmentNav-paid,checkpointCash:Math.max(0,liquid+saleProceeds-paid)};
 }
 const alternatives=[{name:'Example book',values:example},{name:'Cash reserve',values:[30,30,0,20,20]},{name:'Unhedged bonds',values:[50,40,0,0,0]},{name:'Borrowed, with protection',values:[60,50,30,50,40]}];
+// Illustrative beliefs, not forecasts. Order always follows scenarios.
+const defaultProbabilities=[.60,.20,.15,.05];
+const quarterlyDiscountRate=.01;
+function validateProbabilities(probabilities){
+ if(!Array.isArray(probabilities)||probabilities.length!==scenarios.length||!probabilities.every(Number.isFinite))return 'Enter a probability for each of the four scenarios.';
+ if(probabilities.some(p=>p<0||p>1))return 'Each probability must be between 0% and 100%.';
+ if(Math.abs(probabilities.reduce((sum,p)=>sum+p,0)-1)>1e-8)return 'Scenario probabilities must add to 100%.';
+ return '';
+}
+function expectedOutcome(values,probabilities=defaultProbabilities,discountRate=quarterlyDiscountRate){
+ const error=validate(values)||validateProbabilities(probabilities);if(error)throw Error(error);
+ if(!Number.isFinite(discountRate)||discountRate<=-1)throw Error('The quarterly discount rate must be greater than −100%.');
+ const rows=scenarios.map((scenario,index)=>{const result=outcome(...values,scenario);return {scenario:scenario.id,probability:probabilities[index],investmentNav:result.investmentNav,npv:result.investmentNav/(1+discountRate)-100,saleLoss:result.saleLoss};});
+ // Withdrawals and remaining NAV are both valued at quarter end. The checkpoint
+ // ordering affects liquidity only; adding withdrawals again would double count.
+ const expectedNav=rows.reduce((sum,row)=>sum+row.probability*row.investmentNav,0);
+ return {expectedNpv:rows.reduce((sum,row)=>sum+row.probability*row.npv,0),expectedNav,expectedReturn:expectedNav-100,expectedSaleLoss:rows.reduce((sum,row)=>sum+row.probability*row.saleLoss,0),scenarioNpvs:rows};
+}
+function stressProbabilities(probabilities,stress){
+ const error=validateProbabilities(probabilities);if(error)throw Error(error);
+ if(!Number.isFinite(stress)||stress<0||stress>1)throw Error('Total stress probability must be between 0% and 100%.');
+ const benign=probabilities[0]+probabilities[1],crisis=probabilities[2]+probabilities[3];
+ // A zero-probability group has no conditional mix. Use the default mix for
+ // that group so the full 0%–100% stress graph remains defined at endpoints.
+ const benignBase=benign>0?probabilities[0]/benign:defaultProbabilities[0]/(defaultProbabilities[0]+defaultProbabilities[1]);
+ const crisisSudden=crisis>0?probabilities[2]/crisis:defaultProbabilities[2]/(defaultProbabilities[2]+defaultProbabilities[3]);
+ return [(1-stress)*benignBase,(1-stress)*(1-benignBase),stress*crisisSudden,stress*(1-crisisSudden)];
+}
 function parseNumber(value){const s=String(value).trim().replace(/−/g,'-').replace(/%\s*$/,'').trim();if(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(s)&&!/^[+-]?\d{1,3}(?:,\d{3})+(?:\.\d*)?$/.test(s))return NaN;return Number(s.replace(/,/g,''));}
 const questions=[
  {id:'local-return',title:'Convert the local bond return to USD',question:'In the sudden stop, the local bond loses 8% in local currency and the USD value of one local-currency unit falls 15%. What is the total USD return?',unit:'% return',answer:-21.8,tolerance:.011,hint:'Apply both changes to the same initial value. The second change applies to the value after the first.',formula:'USD return = (1 − 0.08) × (1 − 0.15) − 1.',solution:'0.92 × 0.85 − 1 = −0.218 = −21.80%. The example’s USD 40m local bond position becomes USD 31.28m. The local return includes local-currency income and price change.',mistake:'Multiply the two value factors, then subtract one. Adding −8% and −15% misses their interaction.'},
@@ -42,5 +71,5 @@ const questions=[
  {id:'forced-sale',title:'Find the forced-sale loss',question:'The restructuring checkpoint requires USD 30m of redemptions. Available cash is USD 16.65m. A sale raises 85% of a bond’s marked value. What extra loss does selling enough bonds create?',unit:'USD millions',answer:2.3558823529411765,tolerance:.011,hint:'The cash deficit is 13.35m. A sale of marked value V raises 0.85V, so solve for V before finding the loss.',formula:'V = (30 − 16.65) / .85 = 15.705882353. Extra loss = .15 × V.',solution:'Sell USD 15.705882353m of marked bonds. The sale raises USD 13.35m and loses USD 2.355882353m, displayed as USD 2.36m. The example has enough marked bonds to meet the deficit. Mark-to-market losses and the extra sale discount are separate.',mistake:'Divide the cash deficit by 0.85. Taking 15% of the cash deficit understates the marked value that must be sold.'},
  {id:'investment-nav',title:'Find adjusted investment NAV',question:'In restructuring the example has residual cash 20m, prefunded costs 0.35m, marked bonds 49.5m, no borrowing, FX payoff 5m, CDS payout 8m and forced-sale loss 2.355882353m. What is adjusted investment NAV, equal to final remaining NAV plus withdrawals paid?',unit:'USD millions',answer:79.79411764705883,tolerance:.011,hint:'Add assets and derivative payoffs. Deduct costs and the extra sale loss. Collateral is already inside residual cash.',formula:'Investment NAV = 20 − .35 + 49.5 + 5 + 8 − 2.355882353.',solution:'Investment NAV is USD 79.79411765m, displayed as USD 79.79m. Relative to initial USD 100m, the investment return is −20.21%. After paying USD 30m of redemptions, remaining NAV is USD 49.79m. Investor withdrawals are distinct from investment losses.',mistake:'Do not add collateral again or count the redemption itself as an investment loss. In a borrowed book, subtract borrowing once.'}
 ];
-const api={scenarios,example,alternatives,outcome,validate,questions,parseNumber};if(typeof module!=='undefined')module.exports=api;root.Week11Model=api;
+const api={scenarios,example,alternatives,outcome,validate,questions,parseNumber,defaultProbabilities,quarterlyDiscountRate,validateProbabilities,expectedOutcome,stressProbabilities};if(typeof module!=='undefined')module.exports=api;root.Week11Model=api;
 })(typeof window==='undefined'?globalThis:window);
