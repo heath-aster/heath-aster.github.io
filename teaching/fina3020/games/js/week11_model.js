@@ -6,8 +6,8 @@
 (function(root){
 'use strict';
 const scenarios=[
- {id:'base',name:'Base case: everything is fine',local:.01,fx:0,dollar:.0125,recovery:null,redemption:10,haircut:0,policy:'Markets remain calm. Local bonds earn 1% in local currency, the exchange rate stays unchanged, and USD bonds earn 1.25%. Withdrawals are paid without a sale discount.'},
- {id:'stabilization',name:'Stabilization',local:.03,fx:.03,dollar:.05,recovery:null,redemption:10,haircut:0,policy:'Credible official financing and bank support restore confidence. Local rates ease and the currency strengthens.'},
+ {id:'base',name:'Base case: conditions stay calm',local:.06,fx:0,dollar:.06,recovery:null,redemption:10,haircut:0,policy:'Markets remain calm. Local bonds return 6% in local currency, the exchange rate stays unchanged, and USD bonds return 6%. These returns include income and price changes. Withdrawals are paid without a sale discount.'},
+ {id:'stabilization',name:'Recovery: confidence improves',local:.10,fx:.03,dollar:.12,recovery:null,redemption:10,haircut:0,policy:'Official financing and bank support improve confidence. Local rates fall and bond prices rise. Local bonds return 10% in local currency, the currency gains 3%, and USD bonds return 12%.'},
  {id:'sudden',name:'Sudden stop',local:-.08,fx:-.15,dollar:-.12,recovery:null,redemption:20,haircut:.05,policy:'Dollar funding dries up. The central bank raises rates and sells reserves. Borrower stress and sovereign spreads rise.'},
  {id:'restructuring',name:'Restructuring',local:-.15,fx:-.25,dollar:-.40,recovery:.60,redemption:30,haircut:.15,policy:'Official talks delay repayment. The USD sovereign bond recovers 60% of its initial value and a covered CDS credit event settles.'}
 ];
