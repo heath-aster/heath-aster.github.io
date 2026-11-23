@@ -5,3 +5,50 @@ html{scroll-behavior:smooth}body{line-height:1.6}.main-content,.header-inner{wid
 .app-header{position:static}html{scroll-behavior:auto}
 
 .table-scroll:focus-visible{outline:3px solid var(--cuhk-gold);outline-offset:3px}
+
+/* Keep each decision and its feedback together, including on small screens. */
+.week12-offers .app-header {padding: .9rem 0 1.1rem}
+.week12-offers .app-title {margin: .35rem 0; font-family: inherit}
+.week12-offers .header-inner p {margin: .35rem 0 0; color: #c1cad8}
+.week12-offers .course-navigation {padding: 0; display: flex; flex-wrap: wrap; gap: 1.25rem; align-items: center; font-size: .92rem}
+body.week12-offers .course-navigation a {color: #a5cef6}
+.week12-offers .course-navigation span, #draft-status {color: #aebacb}
+.week12-offers .stage-stepper {gap: .4rem}
+.week12-offers .stage-stepper .stepper-step {cursor: pointer}
+.practice-step:not([aria-current=step]), #game-message:empty {display: none}
+.week12-offers .btn-primary {background: #efc964; color: #1c190e; font-family: inherit}
+.week12-offers .btn-primary:hover {background: #f8d77e}
+.brief-panel p {max-width: 70ch}
+.brief-example {border-left: 3px solid #d9b760; padding: .2rem 1rem; margin: 1.2rem 0; background: #1b2230}
+.brief-example h3 {margin: .55rem 0}
+.fund-strip, .loss-split {display: flex; max-width: 34rem; height: .75rem; overflow: hidden; border-radius: .25rem}
+.fund-strip span:first-child {width: 25%; background: #efc964}
+.fund-strip span:last-child {flex: 1; background: #74c8b1}
+.fund-key {display: flex; flex-wrap: wrap; gap: .2rem 1.3rem; margin: .4rem 0; font-size: .95rem}
+.fund-key i {display: inline-block; width: .65rem; height: .65rem; margin-right: .4rem; background: #efc964}
+.fund-key span:last-child i {background: #74c8b1}
+.deal-case-nav, .deal-options {display: flex; flex-wrap: wrap; gap: .5rem; margin: .8rem 0}
+.deal-case-nav button, .deal-option {cursor: pointer; font: inherit; color: inherit; border: 1px solid #637188; background: #1b2433; padding: .65rem .85rem; border-radius: .5rem; min-height: 44px}
+.deal-option {text-align: left; flex: 1 1 9.5rem}
+.deal-option:hover, .deal-case-nav button:hover {border-color: #e7c867}
+.deal-option[aria-pressed=true], .deal-case-nav button[aria-pressed=true], .deal-case-nav button[aria-current=true] {background: #3c3525; border-color: #efc964; box-shadow: inset 0 0 0 1px #efc964}
+.deal-option-title, .deal-option-amount {display: block}
+.deal-option-title, .deal-verdict-title {font-weight: 650}
+.deal-option-amount, .deal-facts {color: #c1ccdb; font-size: .95rem}
+.deal-accepted {border-left-color: #74c8b1}
+.deal-declined {border-left-color: #efb196}
+.loss-split {background: #85b8f0}
+.loss-split > span {display: block; width: var(--public-share); background: #efc964}
+.public-payout {color: #efc964}
+.private-loss {color: #9bcaff}
+#draft-status {font-size: .9rem}
+@media (max-width: 700px) {
+    .week12-offers .stage-stepper .stepper-step {flex: 1 1 auto; padding: .5rem}
+    .deal-options {display: grid; grid-template-columns: repeat(2,minmax(0,1fr))}
+    .deal-option {padding: .55rem .65rem}
+    .week12-offers .game-actions .btn {flex: 0 1 auto}
+}
+@media (max-width: 360px) {
+    .week12-offers .stage-stepper {gap: .25rem}
+    .deal-options {grid-template-columns: 1fr}
+}
