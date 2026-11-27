@@ -1,11 +1,11 @@
 /* Week 10: a cash ledger for two weeks of trade, one with developed-market partners and one
    with emerging-market partners. Learn, practise, plan each week, play the emerging-market
    week, compare, reflect. All costs come from week10_model.js. The demo and review pages do
-   not load storage, identity or submission utilities. */
+   use the interactive practice session controller. */
 'use strict';
 const $ = id => document.getElementById(id), M = PaymentLedger;
 const DEMO = window.WEEK10_DEMO === true;
-const TITLES = ['Understand','Example','Practise','Developed-market partners','Emerging-market partners','Play the week','Compare','Reflect and submit'];
+const TITLES = ['Understand','Example','Practise','Developed-market partners','Emerging-market partners','Play the week','Compare','Reflect'];
 const fmt = n => Math.abs(Number(n)).toLocaleString('en-US',{maximumFractionDigits:2});
 const signed = n => (Number(n) < -1e-9 ? '−' : '') + fmt(n);
 const usd = n => (Number(n) < -1e-9 ? '−' : '') + 'USD ' + fmt(n);
@@ -13,7 +13,7 @@ const pct = p => fmt(p * 100) + '%';
 const lc = s => s.charAt(0).toLowerCase() + s.slice(1);
 const PLAY_STEPS = [{days:[0],name:'Monday'},{days:[1],name:'Tuesday'},{days:[2],name:'Wednesday'},{days:[3],name:'Thursday'},{days:[4],name:'Friday'},{days:[5,6],name:'Saturday and Sunday'},{days:[7],name:'The following Monday'}];
 const CLASS_WEEK = 'class', DM_WEEK = 'normal', MARKET_KEYS = ['dm','em'];
-const blank = () => ({v:2,practice:{},dm:{route:null,line:null,first:null},em:{route:null,line:null,first:null},step:0,response:null,restarts:0,compare:{},help:{}});
+const blank = () => ({v:2,practice:{},dm:{route:null,line:null},em:{route:null,line:null},step:0,response:null,compare:{}});
 let g = blank();
 let charts = [], exploreTouched = false, explorerWeeksFor = null;
 const planOf = m => g[m]?.route && g[m]?.line ? g[m].route + '-' + g[m].line : null;
@@ -70,14 +70,13 @@ const EXTRA = {
 const ALLQ = () => ({...PRACTICE,...EXTRA});
 function practiceCard(id,q,{optional=false,open=false}={}){
  const o=open?' open':'';
- return `<article class="practice-card" id="card-${id}"><p class="practice-type">${optional?'Optional treasury practice':q.type}</p><h3>${q.title}</h3><p>${q.prompt}</p>${q.why?`<p class="why"><strong>Why it matters:</strong> ${q.why}</p>`:''}<label for="practice-${id}">${q.unit}<input id="practice-${id}" type="text" inputmode="${q.negative?'text':'decimal'}" autocomplete="off" spellcheck="false" aria-describedby="feedback-${id}" onkeydown="if(event.key==='Enter'){event.preventDefault();checkPractice('${id}');}"></label><small>${q.negative?'Type a minus sign (-) for a negative balance. ':''}Commas are fine.</small><div class="actions"><button type="button" onclick="checkPractice('${id}')">Check answer</button></div><p class="feedback" id="feedback-${id}" role="status" aria-live="polite"></p><details class="hint"${o} ontoggle="noteHelp('${id}','hint1',this.open)"><summary>Hint 1</summary><p>${q.hint1}</p></details><details class="hint"${o} ontoggle="noteHelp('${id}','hint2',this.open)"><summary>Hint 2 · the formula</summary><p>${q.hint2}</p></details><details class="solution-box"${o} ontoggle="noteHelp('${id}','solution',this.open)"><summary>Solution · free help</summary><p>${q.solution}</p>${optional?'':`<button type="button" onclick="reviewSolution('${id}')">I have read the solution</button>`}</details></article>`;
+ return `<article class="practice-card" id="card-${id}"><p class="practice-type">${optional?'Optional treasury practice':q.type}</p><h3>${q.title}</h3><p>${q.prompt}</p>${q.why?`<p class="why"><strong>Why it matters:</strong> ${q.why}</p>`:''}<label for="practice-${id}">${q.unit}<input id="practice-${id}" type="text" inputmode="${q.negative?'text':'decimal'}" autocomplete="off" spellcheck="false" aria-describedby="feedback-${id}" onkeydown="if(event.key==='Enter'){event.preventDefault();checkPractice('${id}');}"></label><small>${q.negative?'Type a minus sign (-) for a negative balance. ':''}Commas are fine.</small><div class="actions"><button type="button" onclick="checkPractice('${id}')">Check answer</button></div><p class="feedback" id="feedback-${id}" role="status" aria-live="polite"></p><details class="hint"${o}><summary>Hint 1</summary><p>${q.hint1}</p></details><details class="hint"${o}><summary>Hint 2 · the formula</summary><p>${q.hint2}</p></details><details class="solution-box"${o}><summary>Solution · free help</summary><p>${q.solution}</p>${optional?'':`<button type="button" onclick="reviewSolution('${id}')">I have read the solution</button>`}</details></article>`;
 }
 function parseNumber(raw){let s=String(raw).trim().replace(/usd|hkd|eur/ig,'').replace(/[,\s]/g,'').replace(/[−–—]/g,'-').replace(/%$/,'');let neg=false;if(/^\(.*\)$/.test(s)){neg=true;s=s.slice(1,-1);}if(!/^[-+]?(\d+\.?\d*|\.\d+)$/.test(s))return null;const x=Number(s);return neg?-x:x;}
-function checkPractice(id){const q=ALLQ()[id];if(!q||(!DEMO&&gameSession.locked()))return;const x=parseNumber($('practice-'+id).value);const f=$('feedback-'+id);
+function checkPractice(id){const q=ALLQ()[id];if(!q)return;const x=parseNumber($('practice-'+id).value);const f=$('feedback-'+id);
  if(x===null){f.className='feedback try';f.textContent='Enter one number in the units shown. Your input is kept. The hints and the solution are below.';return;}
  const a=g.practice[id]||(g.practice[id]={attempts:[],correct:false,reviewed:false});a.attempts.push(x);a.attempts=a.attempts.slice(-5);a.correct=Math.abs(x-q.answer)<=q.tol;renderPractice(id);save();}
-function reviewSolution(id){if(!DEMO&&gameSession.locked())return;g.practice[id] ||= {attempts:[],correct:false,reviewed:false};g.practice[id].reviewed=true;renderPractice(id);save();}
-function noteHelp(id,kind,open){if(!open||(!DEMO&&gameSession.locked()))return;const h=g.help[id]||(g.help[id]={});h[kind]=(h[kind]||0)+1;}
+function reviewSolution(id){g.practice[id] ||= {attempts:[],correct:false,reviewed:false};g.practice[id].reviewed=true;renderPractice(id);save();}
 function renderPractice(only){for(const [id,q] of Object.entries(ALLQ())){if(only&&id!==only||!$('feedback-'+id))continue;const a=g.practice[id],done=a?.correct||a?.reviewed,f=$('feedback-'+id);
  f.className='feedback '+(done?'ok':'try');const last=a?.attempts?.at(-1);
  f.textContent=a?.correct?'Correct. '+q.solution:a?.attempts?.length&&!a.correct?'Not yet. '+q.wrong(last)+(a.reviewed?' You have read the solution, so you can continue.':' Try again, or open the hints.'):a?.reviewed?'Solution read. You can continue.':'';
@@ -118,7 +117,7 @@ function intro(){return `<p class="guide"><strong>Your task:</strong> run the tr
 <h3>Two credit lines</h3><p>Select one line on Monday. Interest on the credit used is <strong>0.02% a day</strong> on a negative end-of-day balance: USD 20 a day for each USD 100,000. Saturday and Sunday count.</p>${lineCards()}
 <h3>Other costs</h3><ul class="terms"><li><strong>Late supplier payment:</strong> USD 1,000 for each business day after Wednesday (late fee and a delayed next shipment).</li><li><strong>Late payroll:</strong> USD 5,000.</li><li><strong>Held payment:</strong> if a payment would take the balance below the line, the bank holds it. The bank sends it on the next business day with enough cash.</li></ul>
 <p>Steps 4 and 5 list the possible weeks for each kind of partner, with their probabilities. All numbers are classroom assumptions.</p>
-${DEMO?'':`<h3>Your participation details</h3><p>Enter these once. Credit follows the completed practice, two plans, the played week, two comparison answers and a reflection. Any plan and any use of help can earn credit.</p><div class="identity"><label>CUHK student ID<input id="input-student-id" inputmode="numeric" maxlength="10" autocomplete="off"><span class="field-error" id="identity-id-error"></span></label><label>Full name<input id="input-student-name" autocomplete="name" maxlength="160"><span class="field-error" id="identity-name-error"></span></label><label>Section<select id="input-section"><option value="">Select</option><option>A</option><option>B</option><option>C</option></select><span class="field-error" id="identity-section-error"></span></label></div>`}`;}
+`;}
 
 /* ---------- Step 2: Example ---------- */
 function exampleHtml(){const cs=M.simulate('corr-small','normal','keep','em'),ss=M.simulate('stable-small','normal','keep','em'),dc=M.simulate('corr-small','normal','keep','dm'),ds=M.simulate('stable-small','normal','keep','dm'),hk=M.simulate('stable-small','held','keep','em'),hl=M.simulate('stable-large','held','keep','em');
@@ -145,11 +144,10 @@ function marketStep(m){const k=M.MARKETS[m],t=r=>M.terms(r,m),routeDetail=r=>`Fe
 <p class="caution"><strong>Nonpayment risk:</strong> in ${pct(k.nonpay)} of trades this customer never pays. Expected loss: ${pct(k.nonpay)} × 1,200,000 = USD ${fmt(M.creditLoss(m))}. Your route and your credit line do not change this loss, so the comparison of plans leaves it out.</p>
 <fieldset class="choices"><legend>1. How will you pay the supplier?</legend><div class="options two">${option(m,'route','corr','Correspondent banks',routeDetail('corr'))}${option(m,'route','stable','Stablecoin bridge',routeDetail('stable'))}</div></fieldset>
 <fieldset class="choices"><legend>2. Which credit line will you arrange on Monday?</legend><div class="options two">${option(m,'line','small','Small line: USD 600,000','Fee USD 300 for the week · balance can fall to −600,000')}${option(m,'line','large','Large line: USD 1,000,000','Fee USD 500 for the week · balance can fall to −1,000,000')}</div></fieldset>
-<details class="hint" ontoggle="noteHelp('plan-${m}','hint',this.open)"><summary>Hint</summary><p>${PLAN_HINT[m]}</p></details>
+<details class="hint"><summary>Hint</summary><p>${PLAN_HINT[m]}</p></details>
 <p id="${m}-feedback" class="feedback" role="status"></p><div id="${m}-result"></div>`;}
-function selectPlan(m,kind,value){if(!M.MARKETS[m]||(!DEMO&&gameSession.locked()))return;const before=planOf(m);if(kind==='route'&&M.ROUTES[value])g[m].route=value;if(kind==='line'&&M.LINES[value])g[m].line=value;
- if(m==='dm'&&!g.dm.first&&planOf('dm'))g.dm.first=planOf('dm');
- if(m==='em'&&before&&plan()!==before&&g.step>0){g.step=0;g.response=null;g.restarts++;showMessage('');setFeedback('em-feedback','try','You changed your plan, so the week in Step 6 starts again.');}else setFeedback(m+'-feedback','','');
+function selectPlan(m,kind,value){if(!M.MARKETS[m])return;const before=planOf(m);if(kind==='route'&&M.ROUTES[value])g[m].route=value;if(kind==='line'&&M.LINES[value])g[m].line=value;
+ if(m==='em'&&before&&plan()!==before&&g.step>0){g.step=0;g.response=null;showMessage('');setFeedback('em-feedback','try','You changed your plan, so the week in Step 6 starts again.');}else setFeedback(m+'-feedback','','');
  renderMarket(m);save();}
 function setFeedback(id,cls,text){const e=$(id);if(!e)return;e.className='feedback '+cls;e.textContent=text;}
 function dmFeedback(s){const other=(s.route==='corr'?'stable':'corr')+'-'+s.line,o=M.simulate(other,DM_WEEK,'keep','dm'),d=o.costs.total-s.costs.total;
@@ -201,24 +199,24 @@ function payrollStatus(s,day){if(day<4)return 'Due Friday';if(s.payrollPaid===4)
 function costsSoFar(s,day){const c={routeFee:s.supplierSent!==null&&s.supplierSent<=day?s.costs.routeFee:0,lineFee:s.costs.lineFee,urgentFee:day>=1?s.costs.urgentFee:0,
  interest:Math.round(s.rows.filter(r=>r.day<=day).reduce((a,r)=>a+r.interest,0)*100)/100,lateSupplier:M.P.lateSupplierPerDay*M.lateBusinessDays(Math.min(day,s.supplierArrival)),latePayroll:day>=4?s.costs.latePayroll:0};
  c.total=Object.values(c).reduce((a,v)=>a+v,0);return c;}
-function tuesdayDecision(s){const options=M.responses(s.route,CLASS_WEEK,'em'),locked=g.step>2||(!DEMO&&gameSession.locked());
+function tuesdayDecision(s){const options=M.responses(s.route,CLASS_WEEK,'em'),locked=g.step>2;
  return `<fieldset class="choices tuesday"><legend>Your decision: how do you respond?</legend><div class="options">${options.map(k=>`<label class="option"><input data-game-choice type="radio" name="tuesday" value="${k}" ${g.response===k?'checked':''} ${locked?'disabled':''} onchange="selectResponse(this.value)"><span><strong>${M.RESPONSES[k].name}</strong><small>${RESPONSE_TEXT[k]}</small></span></label>`).join('')}</div></fieldset>
- <details class="hint" ontoggle="noteHelp('tuesday','hint',this.open)"><summary>Hint</summary><p>Compare the extra cost of each response: the fee or penalty, and the change in interest. One day of credit at −900,000 costs USD 180. At −600,000 it costs USD 120.</p></details>
+ <details class="hint"><summary>Hint</summary><p>Compare the extra cost of each response: the fee or penalty, and the change in interest. One day of credit at −900,000 costs USD 180. At −600,000 it costs USD 120.</p></details>
  ${g.response?`<p class="feedback ${g.response==='urgent'?'ok':'try'}">${RESPONSE_FEEDBACK[g.response]} With this response, the week will cost USD ${fmt(s.costs.total)} in total.</p>`:''}`;}
-function selectResponse(v){if(g.step!==2||!decisionNeeded()||!M.responses(g.em.route,CLASS_WEEK,'em').includes(v)||(!DEMO&&gameSession.locked()))return;g.response=v;renderPlay();save();}
+function selectResponse(v){if(g.step!==2||!decisionNeeded()||!M.responses(g.em.route,CLASS_WEEK,'em').includes(v))return;g.response=v;renderPlay();save();}
 function dayCard(i,s){const st=PLAY_STEPS[i];return `<article class="day-card"><p class="day-count">Day ${i+1} of ${PLAY_STEPS.length}</p><h3>${st.name}</h3>${storyFor(i,s).map(([k,t])=>`<p class="story ${k}">${t}</p>`).join('')}${i===1&&decisionNeeded()?tuesdayDecision(s):''}</article>`;}
 function planStrip(s,day){return `<div class="plan-strip"><span><strong>Emerging-market partners</strong></span><span><strong>Your plan:</strong> ${M.planName(s.plan)}</span><span><strong>Credit line:</strong> USD ${fmt(s.rows[day].limit)}</span></div>`;}
 function statusList(s,day){return `<ul class="status-list"><li><strong>Supplier:</strong> ${supplierStatus(s,day)}</li><li><strong>Payroll:</strong> ${payrollStatus(s,day)}</li><li><strong>Balance tonight:</strong> <span class="${s.rows[day].end<0?'neg':''}">${signed(s.rows[day].end)}</span></li></ul>`;}
 function newsSoFar(step){const items=[];if(step>=3)items.push('Tuesday: the customer’s USD payment is delayed until next Monday.');if(step>=4)items.push('Wednesday: correspondent payments sent on Monday arrive one day late.');return items.length?`<div class="news-list"><strong>News this week</strong><ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:'';}
 function renderPlay(full=false){const area=$('play-area');if(!area)return;const p=plan();
  if(!p){area.innerHTML='<p>Select a route and a credit line for the emerging-market partners in Step 5 first.</p>';return;}
- if(!full&&g.step<1){g.step=1;if(!g.em.first)g.em.first=p;}
+ if(!full&&g.step<1)g.step=1;
  const s=classSim(),step=full?PLAY_STEPS.length:Math.min(g.step,PLAY_STEPS.length),day=PLAY_STEPS[step-1].days.at(-1);
  const blocked=step===2&&decisionNeeded()&&!g.response;
  const cards=full?PLAY_STEPS.map((_,i)=>dayCard(i,s)).join(''):dayCard(step-1,s);
  area.innerHTML=planStrip(s,day)+(full?'':newsSoFar(step))+cards+statusList(s,day)+ledgerTable(s,day,full?'The whole week':'Your ledger so far')+costTable(costsSoFar(s,day),step===PLAY_STEPS.length?'Cost of your week':'Costs so far')
   +(step<PLAY_STEPS.length?`<div class="actions"><button class="primary" type="button" onclick="nextDay()" ${blocked?'disabled':''}>Go to ${PLAY_STEPS[step].name.replace(/^The /,'the ')} →</button>${blocked?'<span class="muted">Select a response first.</span>':''}</div>`:`<p class="week-end">This week had two shocks. Its probability was 5%. Step 7 shows how each plan does in every possible week, with both kinds of partners.</p>`);}
-function nextDay(){if(!DEMO&&gameSession.locked())return;if(g.step===2&&decisionNeeded()&&!g.response){showMessage('Select a response to Tuesday’s news first. The hint can help.');return;}if(g.step<PLAY_STEPS.length)g.step++;showMessage('');renderPlay();save();$('play-area')?.scrollIntoView?.({block:'start'});}
+function nextDay(){if(g.step===2&&decisionNeeded()&&!g.response){showMessage('Select a response to Tuesday’s news first. The hint can help.');return;}if(g.step<PLAY_STEPS.length)g.step++;showMessage('');renderPlay();save();$('play-area')?.scrollIntoView?.({block:'start'});}
 const weekDone = () => !!plan() && g.step >= PLAY_STEPS.length;
 
 /* ---------- Step 7: Compare ---------- */
@@ -238,9 +236,9 @@ function compareHtml(){return `<p>Judge a plan by its cost in every possible wee
 <p class="caution">${creditLossHtml()}</p>
 <figure class="chart-figure"><h3>Expected cost by plan, with each kind of partner</h3><div class="chart"><canvas id="compare-chart" role="img" aria-label="Expected cost of each Monday plan with developed-market and emerging-market partners, and the cost of the emerging-market week played; exact values in the tables"></canvas></div><figcaption>Horizontal axis: the four Monday plans (on a phone: C = correspondent banks, S = stablecoin bridge). Vertical axis: USD cost of the week. Light green: expected cost with developed-market partners. Teal: expected cost with emerging-market partners. Red: the emerging-market week you played (both shocks). Values match the tables. The expected loss from nonpayment is not included.</figcaption></figure>
 <h3>See any ledger</h3><p>Select the partners, a plan and a week. The page shows the ledger with the lowest-cost Tuesday response.</p><div class="explorer-controls three"><label>Partners<select id="explore-market" onchange="renderExplorer()">${MARKET_KEYS.map(m=>`<option value="${m}"${m==='em'?' selected':''}>${M.MARKETS[m].name}</option>`).join('')}</select></label><label>Plan<select id="explore-plan" onchange="exploreTouched=true;renderExplorer()">${M.PLAN_KEYS.map(p=>`<option value="${p}">${M.planName(p)}</option>`).join('')}</select></label><label>Week<select id="explore-week" onchange="renderExplorer()"></select></label></div><div id="explorer"></div>
-<h3>Two questions</h3>${Object.entries(QUESTIONS).map(([k,q],i)=>`<fieldset class="choices"><legend>${'AB'[i]}. ${q.text}</legend><div class="options two">${M.PLAN_KEYS.map(p=>`<label class="option"><input data-game-choice type="radio" name="q-${k}" value="${p}" onchange="answerCompare('${k}',this.value)"><span><strong>${M.planName(p)}</strong></span></label>`).join('')}</div></fieldset><p id="q-${k}-feedback" class="feedback" role="status"></p><details class="hint" ontoggle="noteHelp('q-${k}','hint',this.open)"><summary>Hint</summary><p>${q.hint}</p></details>`).join('')}
+<h3>Two questions</h3>${Object.entries(QUESTIONS).map(([k,q],i)=>`<fieldset class="choices"><legend>${'AB'[i]}. ${q.text}</legend><div class="options two">${M.PLAN_KEYS.map(p=>`<label class="option"><input data-game-choice type="radio" name="q-${k}" value="${p}" onchange="answerCompare('${k}',this.value)"><span><strong>${M.planName(p)}</strong></span></label>`).join('')}</div></fieldset><p id="q-${k}-feedback" class="feedback" role="status"></p><details class="hint"><summary>Hint</summary><p>${q.hint}</p></details>`).join('')}
 <p class="lesson">With developed-market partners, the bank route is fast and cheap, so a stablecoin bridge adds fees and saves nothing. With emerging-market partners, the bank chain is longer and slower, so the stablecoin bridge is relatively cheaper. Payments from emerging-market customers are also more likely to arrive late, so a larger credit line arranged in advance pays for itself. Neither tool protects the firm against a customer who never pays.</p>`;}
-function answerCompare(k,v){if(!QUESTIONS[k]||!M.split(v)||(!DEMO&&gameSession.locked()))return;g.compare[k]=v;renderAnswers();save();}
+function answerCompare(k,v){if(!QUESTIONS[k]||!M.split(v))return;g.compare[k]=v;renderAnswers();save();}
 function renderAnswers(){for(const [k,q] of Object.entries(QUESTIONS)){document.querySelectorAll(`input[name="q-${k}"]`).forEach(e=>e.checked=e.value===g.compare[k]);const v=g.compare[k];if(!$(`q-${k}-feedback`))continue;setFeedback(`q-${k}-feedback`,v?v===q.answer?'ok':'try':'',v?v===q.answer?q.right:'Not this plan. '+q.wrong(v):'');}}
 function planTable(m){const t=M.table(m),ws=M.weeks(m),p=planOf(m);
  const minW=Object.fromEntries(ws.map(w=>[w.key,Math.min(...t.map(r=>r.weeks[w.key].costs.total))])),minE=Math.min(...t.map(r=>r.expected));
@@ -264,20 +262,12 @@ function drawChart(){charts.forEach(c=>c.destroy());charts=[];if(typeof Chart===
 
 /* ---------- Step 8: Reflect ---------- */
 function reflection(){return `<p>Use numbers from Steps 4 to 7. Write two or more sentences in your own words.</p><div id="reflection-evidence" class="evidence"></div><ol class="reflection-prompts"><li>Which plan did you select for each kind of partner? Give each plan’s expected cost and compare it with the lowest expected cost.</li><li>Why is the lowest-cost route different for the two kinds of partners? Use the fees and the days of credit.</li><li>The emerging-market customer is also more likely never to pay. Does a faster route or a larger credit line protect the firm against that loss? What could the firm use instead?</li></ol>
-<details class="hint" ontoggle="noteHelp('reflection','hint',this.open)"><summary>Hint</summary><p>Start with numbers. For example: “With emerging-market partners, my plan’s expected cost is USD …. The lowest is USD … because ….” For Question 2, compare the days with a negative balance for each route in the Step 2 examples. For Question 3, read the box on nonpayment risk in Step 7.</p></details>
-<label for="reflection-text">Your explanation<textarea id="reflection-text" rows="6" placeholder="I selected… With developed-market partners… With emerging-market partners… If the customer never pays…"></textarea></label><p>Any reasoned plan is accepted. Help is free.</p><p id="identity-review"></p>
-<div class="actions"><button id="btn-submit-game" class="primary" onclick="submitGameResponse()">Submit reflection</button><button id="retry-game" onclick="gameSession.retry()" hidden>Retry same submission</button><button onclick="downloadRecord()">Download my response record</button></div><p id="submission-feedback" role="status" aria-live="polite"></p>
-<p><strong>Before submission:</strong> your work is saved in this browser tab when storage is available. <strong>Sending:</strong> keep the tab open. <strong>Confirmed:</strong> a server receipt appears. <strong>Not confirmed:</strong> keep the tab open, retry the same submission or give your downloaded record to the TA. A sent request alone is not a confirmation.</p>
-<p>A refresh keeps your work in this tab. If you close the tab, unconfirmed work can be lost. A receipt confirms storage. It does not confirm email delivery.</p><details><summary>Copyable response record</summary><textarea id="record-text" readonly aria-label="Response record"></textarea></details>`;}
+<details class="hint"><summary>Hint</summary><p>Start with numbers. For example: “With emerging-market partners, my plan’s expected cost is USD …. The lowest is USD … because ….” For Question 2, compare the days with a negative balance for each route in the Step 2 examples. For Question 3, read the box on nonpayment risk in Step 7.</p></details>
+<label for="reflection-text">Your explanation<textarea id="reflection-text" rows="6" placeholder="I selected… With developed-market partners… With emerging-market partners… If the customer never pays…"></textarea></label><p>Any reasoned plan is accepted. Help is free.</p>`;}
 function evidenceText(){const dp=planOf('dm'),ep=plan();if(!dp||!ep)return 'Select a plan in Steps 4 and 5.';const s=classSim();
  return `Developed-market partners: ${M.planName(dp)}. Cost in your week (a normal week): USD ${fmt(M.simulate(dp,DM_WEEK,'keep','dm').costs.total)}. Expected cost: USD ${fmt(M.expected(dp,'dm'))}. Emerging-market partners: ${M.planName(ep)}. Tuesday response: ${g.response?lc(M.RESPONSES[g.response].name):'none necessary'}. Cost in the week you played: USD ${fmt(s.costs.total)}. Expected cost: USD ${fmt(M.expected(ep,'em'))}. Lowest expected cost: correspondent banks + small line (USD ${fmt(M.expected('corr-small','dm'))}) with developed-market partners. Stablecoin bridge + large line (USD ${fmt(M.expected('stable-large','em'))}) with emerging-market partners. Expected loss from nonpayment: USD ${fmt(M.creditLoss('dm'))} and USD ${fmt(M.creditLoss('em'))}.`;}
-function updateRecord(){if(DEMO||!$('record-text'))return;const record=FINA3020Utils._readHistory().find(r=>r.submissionId===gameSession.state.submissionId);$('record-text').value=JSON.stringify(record||{activity:'Week 10 Payment Timing and the Cash Ledger',status:'Draft. No server confirmation',studentId:$('input-student-id').value,fullName:$('input-student-name').value,section:$('input-section').value,evidence:evidenceText(),responseText:$('reflection-text').value},null,2);}
-function downloadRecord(){updateRecord();const a=document.createElement('a'),url=URL.createObjectURL(new Blob([$('record-text').value],{type:'application/json'}));a.href=url;a.download='week10-my-response.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-
-/* ---------- Session, navigation and submission ---------- */
-function save(){if(!DEMO){gameSession.save();updateRecord();}}
-function validateIdentity(){if(DEMO)return true;const valid=[/^\d{10}$/.test($('input-student-id').value.trim().replace(/\s/g,'')),!!$('input-student-name').value.trim()&&$('input-student-name').value.length<=160,['A','B','C'].includes($('input-section').value)];['id','name','section'].forEach((k,i)=>$('identity-'+k+'-error').textContent=valid[i]?'':['Enter one 10-digit CUHK ID.','Enter your full name (up to 160 characters).','Select section A, B or C.'][i]);return valid.every(Boolean);}
-function go(n){if(n>1&&!validateIdentity()){showMessage('Check the highlighted participation details in Step 1.');return;}gameSession.navigate(n);}
+/* ---------- Practice session and navigation ---------- */
+function save(){if(!DEMO)gameSession.save();}
 function showMessage(text){if(DEMO)return;$('game-message').textContent=text;const e=$('stage-feedback-'+gameSession.state.stage);if(e){e.textContent=text;if(text)e.scrollIntoView?.({block:'nearest'});}}
 function validate(n){if(n>=4&&!practiceDone())return 'Complete the five practice questions in Step 3. A correct answer or “I have read the solution” completes each one.';
  if(n>=5&&!planOf('dm'))return 'Select a route and a credit line for the developed-market partners in Step 4. Any plan is accepted.';
@@ -285,36 +275,29 @@ function validate(n){if(n>=4&&!practiceDone())return 'Complete the five practice
  if(n>=7&&!weekDone())return 'Play the week to the end in Step 6. Use the “Go to” button to move from day to day.';
  if(n>=8&&!(g.compare.dm&&g.compare.em))return 'Answer both questions in Step 7. Any answer lets you continue. The feedback shows the correct plan.';return '';}
 function render(){const n=gameSession.state.stage;$('intro-header').hidden=n!==1;renderPractice();if(n===4)renderMarket('dm');if(n===5)renderMarket('em');if(n===6)renderPlay();if(n===7)renderCompare();
- if(n===8){$('reflection-evidence').textContent=evidenceText();$('identity-review').textContent='Submitting for '+$('input-student-name').value+' · '+$('input-student-id').value+' · section '+$('input-section').value+'. Check these before you submit. Use Step 1 to correct them.';updateRecord();}}
-const FIELDS=['input-student-id','input-student-name','input-section','reflection-text',...Object.keys(PRACTICE).map(id=>'practice-'+id)];
+ if(n===8)$('reflection-evidence').textContent=evidenceText();}
+const FIELDS=['reflection-text',...Object.keys(PRACTICE).map(id=>'practice-'+id)];
 function setChoices(c){if(c?.v!==2)return;const n=blank();
- for(const m of MARKET_KEYS){const x=c[m]||{};n[m].route=M.ROUTES[x.route]?x.route:null;n[m].line=M.LINES[x.line]?x.line:null;n[m].first=M.split(x.first)?x.first:null;}
+ for(const m of MARKET_KEYS){const x=c[m]||{};n[m].route=M.ROUTES[x.route]?x.route:null;n[m].line=M.LINES[x.line]?x.line:null;}
  const ep=n.em.route&&n.em.line?n.em.route+'-'+n.em.line:null;
- n.step=ep&&Number.isInteger(c.step)?Math.max(0,Math.min(PLAY_STEPS.length,c.step)):0;n.restarts=Number.isInteger(c.restarts)?c.restarts:0;
+ n.step=ep&&Number.isInteger(c.step)?Math.max(0,Math.min(PLAY_STEPS.length,c.step)):0;
  n.response=ep&&M.responses(n.em.route,CLASS_WEEK,'em').includes(c.response)&&M.tuesdayDecisionNeeded(ep,CLASS_WEEK,'em')?c.response:null;
  if(n.step>2&&M.tuesdayDecisionNeeded(ep,CLASS_WEEK,'em')&&!n.response)n.step=2;
  for(const k of Object.keys(QUESTIONS))if(M.split(c.compare?.[k]))n.compare[k]=c.compare[k];
  for(const id of Object.keys(PRACTICE)){const a=c.practice?.[id];if(a)n.practice[id]={attempts:Array.isArray(a.attempts)?a.attempts.filter(Number.isFinite).slice(-5):[],correct:a.correct===true,reviewed:a.reviewed===true};}
- if(c.help&&typeof c.help==='object')n.help=JSON.parse(JSON.stringify(c.help));g=n;}
-const gameSession=DEMO?{state:{stage:1},save(){},locked:()=>false}:FINA3020GameSession.create({tab:'Payment_Route',version:'2026-11-04-week10-markets-v2',storageKey:'fina3020_game_Payment_Route_markets_v2',stageCount:TITLES.length,identity:FIELDS.slice(0,3),reflection:'reflection-text',fields:FIELDS,getChoices:()=>g,setChoices,validate,onAfterShow:render,onMessage:showMessage});
-function payload(){const dp=planOf('dm'),ep=plan(),s=classSim(),d=M.simulate(dp,DM_WEEK,'keep','dm');return {mode:'Payment_Route',activityName:'Payment Timing and the Cash Ledger (Week 10)',week:10,
- question:'Plan two weeks of payments with a cash ledger, one with developed-market partners and one with emerging-market partners: select a payment route and a credit line, respond to shocks, and compare plans across possible weeks.',
- dmPlan:{plan:dp,name:M.planName(dp),first:g.dm.first},emPlan:{plan:ep,name:M.planName(ep),first:g.em.first},tuesdayResponse:g.response||'none needed',restarts:g.restarts,
- dmWeekCost:{...d.costs},emWeekCost:{...s.costs,supplierArrival:s.supplierArrivalName,payrollLate:s.payrollLate,peakCredit:s.peakCredit},
- expectedCost:{dm:M.expected(dp,'dm'),em:M.expected(ep,'em')},compareAnswers:{...g.compare,dmCorrect:g.compare.dm===QUESTIONS.dm.answer,emCorrect:g.compare.em===QUESTIONS.em.answer},
- practiceAnswers:g.practice,helpOpened:g.help};}
-function submitGameResponse(){if(DEMO)return;if(!validateIdentity()){showMessage('Check your name, 10-digit CUHK ID and section in Step 1.');return;}const err=validate(TITLES.length);if(err){showMessage(err);return;}const text=$('reflection-text').value;if(!text.trim()){showMessage('Write your reflection above before you submit. Your work is kept.');return;}return gameSession.submit(payload()).then(updateRecord);}
+ g=n;}
+const gameSession=DEMO?{state:{stage:1},save(){}}:FINA3020GameSession.create({version:'2026-11-04-week10-markets-v2',storageKey:'fina3020_practice_Payment_Route_markets_v2',stageCount:TITLES.length,fields:FIELDS,getChoices:()=>g,setChoices,validate,onAfterShow:render,onMessage:showMessage});
 function build(){const contents=[intro(),exampleHtml(),practiceHtml(),marketStep('dm'),marketStep('em'),'<div id="play-area" class="play-area"></div>',compareHtml(),reflection()];
  $('steps').innerHTML=TITLES.map((t,i)=>`<button id="step-${i+1}" onclick="gameSession.jump(${i+1})"><span>Step ${i+1}</span>${t}</button>`).join('');
- $('stages').innerHTML=contents.map((c,i)=>`<section class="panel" id="stage-${i+1}-panel" aria-labelledby="stage-${i+1}-title"><h2 id="stage-${i+1}-title">${i+1}. ${TITLES[i]}</h2>${c}<p id="stage-feedback-${i+1}" class="stage-feedback" role="status"></p><div class="actions section-nav">${i?`<button onclick="gameSession.jump(${i})">← Back</button>`:'<span></span>'}${i<TITLES.length-1?`<button class="primary" onclick="go(${i+2})">Continue to ${TITLES[i+1]} →</button>`:''}</div></section>`).join('');
+ $('stages').innerHTML=contents.map((c,i)=>`<section class="panel" id="stage-${i+1}-panel" aria-labelledby="stage-${i+1}-title"><h2 id="stage-${i+1}-title">${i+1}. ${TITLES[i]}</h2>${c}<p id="stage-feedback-${i+1}" class="stage-feedback" role="status"></p><div class="actions section-nav">${i?`<button onclick="gameSession.jump(${i})">← Back</button>`:'<span></span>'}${i<TITLES.length-1?`<button class="primary" onclick="gameSession.navigate(${i+2})">Continue to ${TITLES[i+1]} →</button>`:''}</div></section>`).join('');
  $('view-links').innerHTML=Object.entries(VIEWS).filter(([k])=>k!=='guide').map(([k,v])=>`<li><a href="10_payment_routing_demo.html?view=${k}" target="_blank" rel="noopener">${v.title}</a></li>`).join('')+'<li><a href="10_payment_routing_explained.html" target="_blank" rel="noopener">Review page: explanation and solutions</a></li>';}
 
-/* ---------- Demonstration and review views (no identity, no record) ---------- */
+/* ---------- Demonstration and review views ---------- */
 function weekDemoHtml(){return `<p>The class week is an emerging-market week with two shocks: the customer’s USD payment is delayed until next Monday (Tuesday news), and correspondent payments sent on Monday arrive one day late (Wednesday news).</p><div class="explorer-controls"><label>Plan<select id="demo-plan" onchange="renderWeekDemo()">${M.PLAN_KEYS.map(p=>`<option value="${p}">${M.planName(p)}</option>`).join('')}</select></label><label>Tuesday response<select id="demo-response" onchange="renderWeekDemo()"></select></label></div><div id="play-area" class="play-area"></div>`;}
 function renderWeekDemo(){const p=$('demo-plan').value,x=M.split(p);g.em.route=x.route;g.em.line=x.line;const need=M.tuesdayDecisionNeeded(p,CLASS_WEEK,'em'),sel=$('demo-response'),opts=need?M.responses(x.route,CLASS_WEEK,'em'):[];
  const cur=sel.value;sel.innerHTML=need?opts.map(k=>`<option value="${k}">${M.RESPONSES[k].name}</option>`).join(''):'<option value="">None necessary</option>';sel.disabled=!need;if(opts.includes(cur))sel.value=cur;g.response=need?sel.value:null;g.step=PLAY_STEPS.length;renderPlay(true);}
 function plansDemoHtml(){return `<h2>${M.MARKETS.dm.name}</h2>${marketStep('dm')}<h2>${M.MARKETS.em.name}</h2>${marketStep('em')}`;}
-function guideHtml(){return `<p>This page explains the Week 10 cash-ledger exercise and gives every solution. It records nothing.</p><h2>1. Understand</h2>${intro()}<h2>2. Example</h2>${exampleHtml()}<h2>3. Practice questions and solutions</h2>${practiceHtml(true)}<h2>4. Possible weeks with each kind of partner</h2>${weeksTable('dm')}${weeksTable('em')}<h2>5. Compare the plans</h2>${compareHtml()}`;}
+function guideHtml(){return `<p>This page explains the Week 10 cash-ledger exercise and gives every solution.</p><h2>1. Understand</h2>${intro()}<h2>2. Example</h2>${exampleHtml()}<h2>3. Practice questions and solutions</h2>${practiceHtml(true)}<h2>4. Possible weeks with each kind of partner</h2>${weeksTable('dm')}${weeksTable('em')}<h2>5. Compare the plans</h2>${compareHtml()}`;}
 function treasury(){return `<p>These are the lecture’s separate quote and treasury examples. Their Bank A / Provider B / Provider C labels are separate quotes. Amounts, fees and rates are given in each question. This workshop is optional.</p>${Object.entries(EXTRA).map(([id,q])=>practiceCard(id,q,{optional:true})).join('')}`;}
 const VIEWS={
  understand:{title:'The firm, the ledger, the routes, the two kinds of partners and the credit lines',render:intro},
@@ -328,7 +311,7 @@ const VIEWS={
 };
 const ALIASES={routes:'understand',markets:'plan',worked:'example',cost:'compare',probability:'compare',distribution:'compare'};
 function demo(){const params=new URLSearchParams(window.location.search);let key=window.WEEK10_VIEW||params.get('view')||'compare';key=ALIASES[key]||key;if(!VIEWS[key])key='compare';const v=VIEWS[key];
- const banner=key==='guide'?'':`<div class="demo-banner"><p><strong>Instructor / review view · no identity, no stored progress, no participation record</strong></p><nav class="demo-nav">${Object.entries(VIEWS).filter(([k])=>k!=='guide').map(([k,x])=>`<a href="?view=${k}"${k===key?' aria-current="page"':''}>${x.title}</a>`).join('')}</nav></div>`;
+ const banner=key==='guide'?'':`<div class="demo-banner"><p><strong>Instructor demonstration and review</strong></p><nav class="demo-nav">${Object.entries(VIEWS).filter(([k])=>k!=='guide').map(([k,x])=>`<a href="?view=${k}"${k===key?' aria-current="page"':''}>${x.title}</a>`).join('')}</nav></div>`;
  $('game-root').innerHTML=`${banner}<section class="panel"><h1>${v.title}</h1>${v.render()}</section><p><a href="10_payment_routing_game.html">Open the student exercise</a></p>`;v.after?.();}
-document.addEventListener('DOMContentLoaded',()=>{if(DEMO){demo();return;}build();gameSession.start();FINA3020Utils.onDeliveryChange(updateRecord);});
+document.addEventListener('DOMContentLoaded',()=>{if(DEMO){demo();return;}build();gameSession.start();});
 window.addEventListener('pageshow',event=>{if(!DEMO&&event.persisted)render();});

@@ -5,11 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow, noarchive">
     <meta name="referrer" content="no-referrer">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'; worker-src 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'">
     <title>FX Arbitrage & Microstructure Lab | FINA3020</title>
     <!-- Custom Design System & Shared Utils -->
     <link rel="stylesheet" href="css/design_system.css">
-    <script src="js/common_utils.js?v=20261101-reliability"></script>
+    <script src="js/common_utils.js?v=20261127-practice"></script>
     <style>
         .order-book-grid {
             display: grid;
@@ -313,12 +313,15 @@
     </style>
 <link rel="stylesheet" href="css/numeric_controls.css?v=20260909">
 <script src="js/numeric_controls.js?v=20260909" defer></script>
-<link rel="stylesheet" href="css/mobile.css?v=20260909">
+<link rel="stylesheet" href="css/mobile.css?v=20261127-practice">
+<link rel="stylesheet" href="css/practice_notice.css">
 </head>
 <body>
+<p class="practice-notice" role="note"><strong>The deadline for participation credit has passed.</strong> You can still play these games to study.</p>
+
 <nav class="course-navigation" aria-label="Course games">
     <a href="./">← Game list</a>
-    <details><summary>Return to this game later</summary><p>Open this page in Safari or Chrome, then bookmark it or find it in your browser history. If your QR scanner opened an in-app window, use its menu to open in your browser. The game link stays the same. Keep this tab open until submissions are confirmed.</p></details>
+    <details><summary>Return to this game later</summary><p>Open this page in Safari or Chrome, then bookmark it or find it in your browser history. If your QR scanner opened an in-app window, use its menu to open in your browser. The game link stays the same.</p></details>
 </nav>
 
     <header class="app-header">
@@ -330,9 +333,6 @@
             </div>
         </div>
         <div class="header-actions">
-            <button class="btn btn-gold" id="btn-student-id" onclick="switchStudent()">CUHK ID: Not Set</button>
-            <span id="delivery-status" class="badge" style="display:none;" aria-live="polite"></span>
-            <button class="btn btn-secondary" onclick="FINA3020Utils.exportResponsesCSV()">Export Responses (.csv)</button>
             <button class="btn btn-secondary" onclick="resetDefaults()">Reset Market</button>
         </div>
     </header>
@@ -485,7 +485,7 @@
             <div class="edu-callout">
                 <div class="edu-callout-title">Game Rule</div>
                 <p style="font-size: 0.8rem; color: var(--text-secondary);">
-                    Lock your prediction before revealing full calculations. Participation is recorded upon completion.
+                    Lock your prediction before revealing full calculations.
                 </p>
             </div>
         </aside>
@@ -517,10 +517,9 @@
                     <label class="control-label" for="reflection-input"><span>Exit Reflection (1 sentence): What changed your decision, or why did you keep it?</span></label>
                     <div style="display: flex; gap: 0.75rem; margin-top: 0.5rem;">
                         <input type="text" id="reflection-input" placeholder="e.g. Executing against Dealer B's bid yielded $250,000 profit..." style="flex: 1; padding: 0.5rem 0.75rem; border-radius: 6px; border: 1px solid var(--border-color); background: rgba(0,0,0,0.2); color: white;">
-                        <button class="btn btn-gold" id="submit-reflection">Record Response</button>
                     </div>
                 </div>
-                <div class="game-feedback" id="round-feedback" aria-live="polite">Record one choice before you reveal the result.</div>
+                <div class="game-feedback" id="round-feedback" aria-live="polite">Choose a prediction before you reveal the result.</div>
                 
                 <div style="display: flex; gap: 0.75rem; margin-top: 0.75rem;">
                     <button class="btn btn-secondary" id="new-round" style="flex: 1;">New Round</button>
@@ -795,7 +794,7 @@
         let activeMode = 'locational';
         let roundNumber = 0;
         let predictionLocked = false;
-        let currentRoundResponse = null;
+
 
         let currentHintStep = 0;
 
@@ -1128,21 +1127,6 @@
             if (startRound) newRound();
         }
 
-        function updateStudentIDDisplay() {
-            const id = FINA3020Utils.getStudentID();
-            const name = FINA3020Utils.getFullName();
-            const btn = document.getElementById('btn-student-id');
-            if (btn) {
-                if (id && name) {
-                    btn.innerText = `ID: ${id} | ${name}`;
-                } else if (id) {
-                    btn.innerText = `CUHK ID: ${id}`;
-                } else {
-                    btn.innerText = 'Set Name & CUHK ID';
-                }
-            }
-        }
-
         function setupNumericSync(numId, sliderId, updateFn, dp) {
             const num = document.getElementById(numId);
             const slider = document.getElementById(sliderId);
@@ -1169,7 +1153,6 @@
         }
 
         function initApp() {
-            updateStudentIDDisplay();
             // Bind Locational Controls
             ['loc-dealerA', 'loc-dealerB', 'loc-spread'].forEach(id => {
                 document.getElementById(`input-${id}`).addEventListener('input', updateLocational);
@@ -1200,10 +1183,8 @@
             updateTriangular();
 
             document.getElementById('lock-prediction').addEventListener('click', lockPrediction);
-            document.getElementById('submit-reflection').addEventListener('click', submitReflection);
             document.getElementById('new-round').addEventListener('click', newRound);
 
-            initDeliveryStatus();
 
             const requestedMode = new URLSearchParams(window.location.search).get('mode');
             if (requestedMode) {
@@ -1244,10 +1225,10 @@
         function newRound() {
             roundNumber += 1;
             predictionLocked = false;
-            currentRoundResponse = null;
+
             document.body.classList.add('round-pending');
             document.getElementById('round-title').innerText = `Round ${roundNumber}: Make a Prediction`;
-            document.getElementById('round-feedback').innerText = 'Record one choice before you reveal the result.';
+            document.getElementById('round-feedback').innerText = 'Choose a prediction before you reveal the result.';
             document.getElementById('lock-prediction').disabled = false;
             document.getElementById('reflection-section').style.display = 'none';
             document.getElementById('reflection-input').value = '';
@@ -1371,12 +1352,6 @@
         }
 
         function lockPrediction() {
-            // Confirms a stored identity once per browser session before the first
-            // submission, so a shared machine cannot silently attribute this round
-            // to whoever used it last.
-            if (!FINA3020Utils.confirmIdentityForSession()) return;
-            updateStudentIDDisplay();
-
             const prediction = document.getElementById('prediction-select').value;
             if (!prediction) {
                 document.getElementById('round-feedback').innerText = 'Choose one answer before you lock the round.';
@@ -1390,77 +1365,11 @@
             const correct = getCorrectPrediction();
             const matched = prediction === correct;
 
-            currentRoundResponse = {
-                mode: activeMode,
-                roundNumber: roundNumber,
-                prediction: prediction,
-                correctAnswer: correct,
-                matched: matched
-            };
-
             document.getElementById('round-title').innerText = `Round ${roundNumber}: Result Revealed`;
             document.getElementById('round-feedback').innerText = matched
                 ? `Correct! Result matches your choice: ${predictionLabel(correct)}. Now enter your exit reflection below.`
-                : `Executable result: ${predictionLabel(correct)}. Your attempt counts; enter your exit reflection below.`;
+                : `Executable result: ${predictionLabel(correct)}. Use the calculations to explain your result below.`;
             document.getElementById('reflection-section').style.display = 'block';
-        }
-
-        function submitReflection() {
-            if (!currentRoundResponse) return;
-            const reflection = document.getElementById('reflection-input').value.trim();
-            if (!reflection) {
-                alert('Please enter a short exit reflection before submitting.');
-                return;
-            }
-            currentRoundResponse.exitReflection = reflection;
-            const saved = FINA3020Utils.recordResponse(currentRoundResponse);
-
-            document.getElementById('reflection-section').style.display = 'none';
-            const feedbackEl = document.getElementById('round-feedback');
-            feedbackEl.innerText = `Submitting response for CUHK ID ${saved.studentId}...`;
-
-            // Never claim a response was recorded before the server confirms it.
-            // Participation is graded from these submissions, so a submission that
-            // silently failed would cost a student a mark they had earned.
-            saved.deliveryPromise.then(confirmed => {
-                if (confirmed) {
-                    feedbackEl.innerText = `Response confirmed for CUHK ID ${saved.studentId}. Click "New Round" for the next scenario.`;
-                } else {
-                    feedbackEl.innerText = `Saved on this device but NOT yet confirmed by the server. `
-                        + `It will keep retrying, so leave this tab open. If it stays unconfirmed, click `
-                        + `"Export Responses (.csv)" and send the file to the TA before the deadline.`;
-                }
-            });
-        }
-
-        function switchStudent() {
-            // Let the student review details without discarding unconfirmed responses.
-            FINA3020Utils.ensureStudentCredentials(true);
-            updateStudentIDDisplay();
-        }
-
-        function initDeliveryStatus() {
-            const el = document.getElementById('delivery-status');
-            if (!el) return;
-            FINA3020Utils.onDeliveryChange(detail => {
-                el.style.display = '';
-                if (detail.state === 'sending') {
-                    el.className = 'badge badge-warning';
-                    el.innerText = 'Submitting...';
-                } else if (detail.pending === 0) {
-                    el.className = 'badge badge-success';
-                    el.innerText = 'All responses confirmed';
-                } else {
-                    el.className = 'badge badge-danger';
-                    el.innerText = `${detail.pending} response${detail.pending === 1 ? '' : 's'} not confirmed`;
-                }
-            });
-            const pending = FINA3020Utils.getPendingCount();
-            if (pending > 0) {
-                el.style.display = '';
-                el.className = 'badge badge-danger';
-                el.innerText = `${pending} response${pending === 1 ? '' : 's'} not confirmed`;
-            }
         }
 
         /* Update Mode 1: Locational Arbitrage */

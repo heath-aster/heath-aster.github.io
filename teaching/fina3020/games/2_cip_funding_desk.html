@@ -5,13 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow, noarchive">
     <meta name="referrer" content="no-referrer">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'; worker-src 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'">
     <title>CIP Funding Desk | FINA3020 Week 2</title>
     <!-- Chart.js -->
     <script src="vendor/chart.umd-4.4.7.js"></script>
     <!-- Custom Design System & Shared Utils -->
     <link rel="stylesheet" href="css/design_system.css?v=20260914b">
-    <script src="js/common_utils.js?v=20261101-reliability"></script>
+    <script src="js/common_utils.js?v=20261127-practice"></script>
     <style>
         .order-books { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
         .order-book { border: 1px solid var(--border-color); border-radius: 10px; overflow: hidden; min-width: 0; }
@@ -130,9 +130,9 @@
     </style>
 <link rel="stylesheet" href="css/numeric_controls.css?v=20260909">
 <script src="js/numeric_controls.js?v=20260909" defer></script>
-<link rel="stylesheet" href="css/mobile.css?v=20260909">
+<link rel="stylesheet" href="css/mobile.css?v=20261127-practice">
 <style>
-    .identity-locked .main-container { display: none; }
+
     [hidden] { display: none !important; }
     #desk-hint summary { cursor: pointer; min-height: 44px; font-weight: 600; }
     #desk-hint p, #baseline-note { margin-top: .75rem; overflow-wrap: anywhere; }
@@ -153,11 +153,14 @@
         .chart-container { height: 340px; }
     }
 </style>
+<link rel="stylesheet" href="css/practice_notice.css">
 </head>
-<body class="identity-locked">
+<body>
+<p class="practice-notice" role="note"><strong>The deadline for participation credit has passed.</strong> You can still play these games to study.</p>
+
 <nav class="course-navigation" aria-label="Course games">
     <a href="./">← Game list</a>
-    <details><summary>Return to this game later</summary><p>Open this page in Safari or Chrome, then bookmark it or find it in your browser history. If your QR scanner opened an in-app window, use its menu to open in your browser. The game link stays the same. Keep this tab open until submissions are confirmed.</p></details>
+    <details><summary>Return to this game later</summary><p>Open this page in Safari or Chrome, then bookmark it or find it in your browser history. If your QR scanner opened an in-app window, use its menu to open in your browser. The game link stays the same.</p></details>
 </nav>
 
     <header class="app-header">
@@ -170,18 +173,11 @@
         </div>
         <div class="header-actions">
             <button class="btn btn-secondary" id="btn-projector-toggle" onclick="FINA3020Utils.toggleProjectorMode()" title="Toggle big screen projection mode (Press P)">📽️ Big Screen</button>
-            <button class="btn btn-gold" id="btn-student-id" onclick="FINA3020Utils.ensureStudentCredentials(true)">CUHK ID: Not Set</button>
-            <button class="btn btn-secondary" data-requires-identity disabled onclick="if (canPlay()) FINA3020Utils.exportResponsesCSV()">Export Responses (.csv)</button>
-            <button class="btn btn-secondary" data-requires-identity disabled onclick="resetDefaults()">Reset Market</button>
+            <button class="btn btn-secondary" onclick="resetDefaults()">Reset Market</button>
         </div>
     </header>
 
-    <div id="entry-gate" class="glass-panel" style="margin: 1rem;">
-        <h2 class="panel-title">Enter your details to begin</h2>
-        <p>Enter your full name, 10-digit CUHK ID, and class section to unlock the game and hint.</p>
-        <button class="btn btn-gold" onclick="FINA3020Utils.ensureStudentCredentials(true)">Enter Name &amp; CUHK ID</button>
-    </div>
-    <main class="main-container" inert>
+    <main class="main-container">
 
         <!-- Sidebar Controls -->
         <aside class="controls-panel glass-panel">
@@ -221,7 +217,7 @@
             <div class="edu-callout">
                 <div class="edu-callout-title">Funding Desk Rule</div>
                 <p style="font-size: 0.8rem; color: var(--text-secondary);">
-                    Lock your funding desk prediction before revealing the exact cash flow calculations. Participation is recorded upon exit reflection.
+                    Lock your funding desk prediction before revealing the exact cash flow calculations.
                 </p>
             </div>
         </aside>
@@ -351,9 +347,7 @@
                     <label class="control-label" for="reflection-input"><span>Exit Reflection (1 sentence): What drove the CIP deviation or wiped out the arbitrage?</span></label>
                     <div style="display: flex; gap: 0.75rem; margin-top: 0.5rem; flex-wrap: wrap;">
                         <input type="text" id="reflection-input" placeholder="e.g. Market forward quote fell below theoretical F*, favoring USD borrowing..." style="flex: 1; min-width: 240px; padding: 0.5rem 0.75rem; border-radius: 6px; border: 1px solid var(--border-color); background: rgba(0,0,0,0.2); color: white;">
-                        <button class="btn btn-gold" id="submit-reflection">Record Response</button>
                     </div>
-                    <div id="reflection-status" style="font-size: 0.85rem; margin-top: 0.5rem; min-height: 1.2rem;"></div>
                 </div>
                 <button class="btn btn-secondary" id="new-round" style="margin-top: 0.75rem;">New Round</button>
             </div>
@@ -422,40 +416,9 @@
         let cipChartInstance = null;
         let roundNumber = 0;
         let predictionLocked = false;
-        let currentRoundResponse = null;
 
-        function updateStudentIDDisplay() {
-            const id = FINA3020Utils.getStudentID();
-            const name = FINA3020Utils.getFullName();
-            const btn = document.getElementById('btn-student-id');
-            if (btn) {
-                if (id && name) {
-                    btn.innerText = `ID: ${id} | ${name}`;
-                } else if (id) {
-                    btn.innerText = `CUHK ID: ${id}`;
-                } else {
-                    btn.innerText = 'Set Name & CUHK ID';
-                }
-            }
-        }
-
-        function canPlay() {
-            return /^\d{10}$/.test(FINA3020Utils.getStudentID()) &&
-                !!FINA3020Utils.getFullName().trim() && !!FINA3020Utils.getSection() &&
-                FINA3020Utils.isIdentityConfirmedForSession();
-        }
-
-        function syncEntryGate() {
-            const allowed = canPlay();
-            document.body.classList.toggle('identity-locked', !allowed);
-            document.querySelector('main').inert = !allowed;
-            document.getElementById('entry-gate').hidden = allowed;
-            document.querySelectorAll('[data-requires-identity]').forEach(button => button.disabled = !allowed);
-            updateStudentIDDisplay();
-        }
 
         function initApp() {
-            updateStudentIDDisplay();
 
             ['rd', 'rf'].forEach(id => {
                 document.getElementById(`input-${id}`).addEventListener('input', updateCIP);
@@ -466,24 +429,19 @@
             updateCIP();
 
             document.getElementById('lock-prediction').addEventListener('click', lockPrediction);
-            document.getElementById('submit-reflection').addEventListener('click', submitReflection);
             document.getElementById('new-round').addEventListener('click', newRound);
             
             startRound(false);
-            syncEntryGate();
-            // The shared identity form saves details before removing its overlay.
-            new MutationObserver(syncEntryGate).observe(document.body, { childList: true });
         }
 
         function newRound() {
-            if (!canPlay()) return;
             startRound(true);
         }
 
         function startRound(randomize) {
             roundNumber = randomize ? roundNumber + 1 : 1;
             predictionLocked = false;
-            currentRoundResponse = null;
+
             document.body.classList.add('round-pending');
             const debriefEl = document.getElementById('stepped-debrief');
             if (debriefEl) debriefEl.style.display = 'none';
@@ -499,14 +457,6 @@
                 reflectionInput.disabled = false;
                 reflectionInput.value = '';
             }
-            const statusEl = document.getElementById('reflection-status');
-            if (statusEl) statusEl.innerText = '';
-            const submitBtn = document.getElementById('submit-reflection');
-            if (submitBtn) {
-                submitBtn.disabled = false;
-                submitBtn.innerText = 'Record Response';
-            }
-
             document.getElementById('desk-hint').open = false;
             document.getElementById('baseline-note').hidden = randomize;
             document.getElementById('market-mode').textContent = randomize ? 'Practice quotes' : 'Mental-math round';
@@ -876,9 +826,7 @@
         }
 
         function lockPrediction() {
-            if (!canPlay() || predictionLocked) return;
-            if (!FINA3020Utils.ensureStudentCredentials()) return;
-            updateStudentIDDisplay();
+            if (predictionLocked) return;
 
             const prediction = document.getElementById('prediction-select').value;
             if (!prediction) {
@@ -903,29 +851,6 @@
 
             const correct = getCorrectPrediction();
             const matched = prediction === correct;
-
-            currentRoundResponse = {
-                mode: 'CIP',
-                game: 'CIP_Funding_Desk',
-                targetTab: 'CIP',
-                question: 'Which covered funding trade is profitable at these quotes?',
-                answerText: predictionLabel(prediction), correctAnswerText: predictionLabel(correct),
-                pair: 'USD/HKD',
-                spot: String(spotVal),
-                forward: String(fwdVal),
-                rquote: document.getElementById('input-rd').value,
-                rbase: document.getElementById('input-rf').value,
-                days: document.getElementById('input-days').value,
-                spreadBps: getMarket().spreadBps.toFixed(4),
-                ...marketQuotes,
-                roundNumber: roundNumber,
-                prediction: prediction,
-                correctAnswer: correct,
-                matched: matched,
-                fTheoretical: fTheoVal.toFixed(5),
-                devBps: devBpsVal.toFixed(1),
-                direction: predictionLabel(correct)
-            };
 
             document.getElementById('round-title').innerText = `Round ${roundNumber}: Result Revealed`;
             const explanation = getExecutionExplanation(correct, prediction);
@@ -959,49 +884,6 @@
             setDebriefStep(1);
 
             document.getElementById('reflection-section').style.display = 'block';
-        }
-
-        async function submitReflection() {
-            if (!canPlay()) return;
-            if (!currentRoundResponse) return;
-            const reflectionInput = document.getElementById('reflection-input');
-            const reflection = reflectionInput.value.trim();
-            if (!reflection) {
-                alert('Please enter a short exit reflection before submitting.');
-                return;
-            }
-            currentRoundResponse.exitReflection = reflection;
-            currentRoundResponse.responseText = reflection;
-            const submittedRound = currentRoundResponse;
-
-            const submitBtn = document.getElementById('submit-reflection');
-            const statusEl = document.getElementById('reflection-status');
-            submitBtn.disabled = true;
-            submitBtn.innerText = 'Recording…';
-            statusEl.style.color = 'var(--text-secondary)';
-            statusEl.innerText = 'Submitting response…';
-
-            try {
-                const saved = FINA3020Utils.recordResponse(currentRoundResponse);
-                const confirmed = await saved.deliveryPromise;
-                if (currentRoundResponse !== submittedRound) return;
-                if (confirmed) {
-                    reflectionInput.disabled = true;
-                    submitBtn.innerText = 'Submitted ✓';
-                    statusEl.style.color = '#4ade80';
-                    statusEl.innerText = `✓ Response confirmed for ${FINA3020Utils.getFullName()} (ID: ${FINA3020Utils.getStudentID()}). Click "New Round" for the next scenario.`;
-                } else {
-                    submitBtn.innerText = 'Stored Locally';
-                    statusEl.style.color = 'var(--gold-primary, #DAA520)';
-                    statusEl.innerText = 'Saved in this tab but NOT confirmed by the server. Keep tab open to retry, or export CSV.';
-                }
-            } catch (err) {
-                console.error(err);
-                submitBtn.disabled = false;
-                submitBtn.innerText = 'Record Response';
-                statusEl.style.color = '#f87171';
-                statusEl.innerText = 'Error submitting response: ' + (err.message || err);
-            }
         }
 
         function updateCIP() {
@@ -1157,7 +1039,6 @@
         }
 
         function resetDefaults() {
-            if (!canPlay()) return;
             startRound(false);
         }
 

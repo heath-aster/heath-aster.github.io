@@ -5,16 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow, noarchive">
     <meta name="referrer" content="no-referrer">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'; worker-src 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'">
     <title>Forward Curve Explorer & Game | FINA3020 Week 2</title>
     <!-- Chart.js -->
     <script src="vendor/chart.umd-4.4.7.js"></script>
     <!-- Custom Design System & Shared Utils -->
     <link rel="stylesheet" href="css/design_system.css">
-    <script src="js/common_utils.js?v=20261101-reliability"></script>
     <link rel="stylesheet" href="css/numeric_controls.css?v=20260909">
     <script src="js/numeric_controls.js?v=20260909" defer></script>
-    <link rel="stylesheet" href="css/mobile.css?v=20260909">
+    <link rel="stylesheet" href="css/mobile.css?v=20261127-practice">
     <style>
         .game-panel {
             border-color: var(--border-gold);
@@ -175,11 +174,14 @@
             .pair-pill { flex: 1 1 auto; text-align: center; }
         }
     </style>
+<link rel="stylesheet" href="css/practice_notice.css">
 </head>
 <body>
+<p class="practice-notice" role="note"><strong>The deadline for participation credit has passed.</strong> You can still play these games to study.</p>
+
 <nav class="course-navigation" aria-label="Course games">
     <a href="./">← Game list</a>
-    <details><summary>Return to this game later</summary><p>Open this page in Safari or Chrome, then bookmark it or find it in your browser history. If your QR scanner opened an in-app window, use its menu to open in your browser. The game link stays the same. Keep this tab open until submissions are confirmed.</p></details>
+    <details><summary>Return to this game later</summary><p>Open this page in Safari or Chrome, then bookmark it or find it in your browser history. If your QR scanner opened an in-app window, use its menu to open in your browser. The game link stays the same.</p></details>
 </nav>
 
     <header class="app-header">
@@ -191,8 +193,7 @@
             </div>
         </div>
         <div class="header-actions">
-            <button class="btn btn-gold" id="btn-student-id" onclick="FINA3020Utils.ensureStudentCredentials(true)">CUHK ID: Not Set</button>
-            <button class="btn btn-secondary" onclick="FINA3020Utils.exportResponsesCSV()">Export Responses (.csv)</button>
+
             <button class="btn btn-secondary" onclick="resetToCurrentPair()">Reset Curve</button>
         </div>
     </header>
@@ -304,14 +305,7 @@
 
                 <div class="game-feedback" id="round-feedback" aria-live="polite">Choose an answer and lock your choice to test your intuition.</div>
 
-                <!-- Exit Reflection Panel -->
-                <div id="reflection-section" style="display: none; margin-top: 1rem; padding-top: 1rem; border-top: 1px dashed var(--border-color);">
-                    <label class="control-label" for="reflection-input"><span>Exit Reflection (1 sentence): Why do forward points increase in magnitude as maturity T lengthens?</span></label>
-                    <div style="display: flex; gap: 0.75rem; margin-top: 0.5rem; flex-wrap: wrap;">
-                        <input type="text" id="reflection-input" placeholder="e.g. The interest rate differential compounds over more days, widening the cash-flow gap..." style="flex: 1; min-width: 250px; padding: 0.5rem 0.75rem; border-radius: 6px; border: 1px solid var(--border-color); background: rgba(0,0,0,0.25); color: white;">
-                        <button class="btn btn-gold" id="submit-reflection" onclick="handleSubmitReflection()">Record Response</button>
-                    </div>
-                </div>
+                <p id="reflection-section" style="display: none; margin-top: 1rem;">Think about why forward points increase in magnitude as maturity T lengthens.</p>
             </div>
 
             <!-- Forward Curve Visualizer -->
@@ -429,25 +423,9 @@
         let roundStatus = { 1: false, 2: false, 3: false };
 
         function initApp() {
-            updateStudentIDDisplay();
             selectPair('USD/HKD');
             setupInputListeners();
             switchRound(1);
-        }
-
-        function updateStudentIDDisplay() {
-            const btn = document.getElementById('btn-student-id');
-            const id = FINA3020Utils.getStudentID();
-            const name = FINA3020Utils.getFullName();
-            if (id) {
-                btn.textContent = name ? id + ' (' + name + ')' : 'CUHK ID: ' + id;
-                btn.classList.remove('btn-gold');
-                btn.classList.add('btn-secondary');
-            } else {
-                btn.textContent = 'CUHK ID: Not Set';
-                btn.classList.add('btn-gold');
-                btn.classList.remove('btn-secondary');
-            }
         }
 
         function selectPair(pairKey) {
@@ -865,54 +843,6 @@
             }
 
             document.getElementById('reflection-section').style.display = 'block';
-        }
-
-        async function handleSubmitReflection() {
-            const reflectionText = document.getElementById('reflection-input').value.trim();
-            if (!reflectionText) {
-                alert('Please enter your 1-sentence analytical reflection.');
-                return;
-            }
-
-            const creds = FINA3020Utils.getStudentID();
-            if (!creds) {
-                const ok = FINA3020Utils.ensureStudentCredentials(true);
-                if (!ok) return;
-            }
-
-            const payload = {
-                mode: 'CIP',
-                game: 'Forward_Curve_Explorer',
-                targetTab: 'CIP',
-                roundCompleted: activeRound,
-                pair: currentPairKey,
-                spot: document.getElementById('input-spot').value,
-                rbase: document.getElementById('input-rbase').value,
-                rquote: document.getElementById('input-rquote').value,
-                reflection: reflectionText
-            };
-
-            const submitBtn = document.getElementById('submit-reflection');
-            submitBtn.disabled = true;
-            submitBtn.textContent = 'Recording...';
-
-            try {
-                const res = FINA3020Utils.recordResponse(payload);
-                const delivered = await res.deliveryPromise;
-                if (delivered) {
-                    alert('Response successfully submitted and recorded for participation!');
-                    submitBtn.textContent = 'Submitted \u2713';
-                    updateStudentIDDisplay();
-                } else {
-                    alert('Submission stored locally (offline/queued). Keep tab open to confirm.');
-                    submitBtn.textContent = 'Stored Locally';
-                }
-            } catch (err) {
-                console.error(err);
-                alert('Submission error: ' + err.message);
-                submitBtn.disabled = false;
-                submitBtn.textContent = 'Record Response';
-            }
         }
 
         document.addEventListener('DOMContentLoaded', initApp);

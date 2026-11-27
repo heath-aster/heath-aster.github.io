@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow, noarchive">
     <meta name="referrer" content="no-referrer">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'; worker-src 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'">
     <title>Course Survey & Icebreaker | FINA3020</title>
     <script src="vendor/chart.umd-4.4.7.js"></script>
     <!-- Custom Design System & Shared Utils -->
     <link rel="stylesheet" href="css/design_system.css">
-    <script src="js/common_utils.js?v=20261101-reliability"></script>
+    <script src="js/common_utils.js?v=20261127-practice"></script>
     <style>
         .survey-container {
             max-width: 1000px;
@@ -295,25 +295,6 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
-        .summary-box {
-            background: rgba(16, 185, 129, 0.08);
-            border: 1px solid var(--success);
-            border-radius: 12px;
-            padding: 1.5rem;
-            margin-bottom: 2rem;
-        }
-
-        .summary-title {
-            font-family: 'Outfit', sans-serif;
-            font-size: 1.25rem;
-            color: var(--success);
-            font-weight: 700;
-            margin-bottom: 0.5rem;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-
         .charts-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
@@ -337,23 +318,18 @@
             text-align: center;
         }
 
-        .hash-badge {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.8rem;
-            background: rgba(255, 255, 255, 0.06);
-            padding: 0.3rem 0.6rem;
-            border-radius: 4px;
-            color: var(--cuhk-gold-light);
-        }
     </style>
 <link rel="stylesheet" href="css/numeric_controls.css?v=20260909">
 <script src="js/numeric_controls.js?v=20260909" defer></script>
-<link rel="stylesheet" href="css/mobile.css?v=20260909">
+<link rel="stylesheet" href="css/mobile.css?v=20261127-practice">
+<link rel="stylesheet" href="css/practice_notice.css">
 </head>
 <body>
+<p class="practice-notice" role="note"><strong>The deadline for participation credit has passed.</strong> You can still play these games to study.</p>
+
 <nav class="course-navigation" aria-label="Course games">
     <a href="./">← Game list</a>
-    <details><summary>Return to this game later</summary><p>Open this page in Safari or Chrome, then bookmark it or find it in your browser history. If your QR scanner opened an in-app window, use its menu to open in your browser. The game link stays the same. Keep this tab open until submissions are confirmed.</p></details>
+    <details><summary>Return to this game later</summary><p>Open this page in Safari or Chrome, then bookmark it or find it in your browser history. If your QR scanner opened an in-app window, use its menu to open in your browser. The game link stays the same.</p></details>
 </nav>
 
     <!-- Header Navigation -->
@@ -373,55 +349,24 @@
         <div class="hero-banner">
             <h2 class="hero-title">Course Survey & Icebreaker</h2>
             <p class="hero-subtitle">
-                Welcome to Week 1! This non-graded survey helps customize course examples to your background and tests the in-class game interface.
+                Explore suggested course topics. You can choose a career path and topics of interest to tailor the suggestions.
             </p>
         </div>
 
         <!-- Form Container -->
         <form id="icebreakerForm" onsubmit="handleSurveySubmit(event)">
 
-            <!-- Section 1: Student Identification -->
+            <!-- Section 1: Career Aspirations -->
             <div class="survey-card">
                 <div class="section-header">
                     <span class="section-num">1</span>
-                    <h3 class="section-title">Student Identification</h3>
-                </div>
-                <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 1rem;">
-                    Please enter your official CUHK registration details for attendance and participation credit:
-                </p>
-                <div class="mobile-stack" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.25rem;">
-                    <div>
-                        <label class="slider-label" style="display: block; margin-bottom: 0.5rem;">Surname, Given name <span style="color: var(--danger);">*</span></label>
-                        <input type="text" id="inputFullName" class="text-input-field" style="min-height: unset; padding: 0.75rem 1rem;" placeholder="e.g. LOU, Seon" required>
-                    </div>
-                    <div>
-                        <label class="slider-label" style="display: block; margin-bottom: 0.5rem;">CUHK Student ID <span style="color: var(--danger);">*</span></label>
-                        <input type="text" id="inputStudentId" class="text-input-field" style="min-height: unset; padding: 0.75rem 1rem;" placeholder="10-digit Student ID" required>
-                        <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.3rem;">Must be exactly 10 digits (e.g. 1155123456)</div>
-                    </div>
-                    <div>
-                        <label class="slider-label" style="display: block; margin-bottom: 0.5rem;">Course Section <span style="color: var(--danger);">*</span></label>
-                        <select id="inputSection" class="text-input-field" style="min-height: unset; padding: 0.75rem 1rem;" required>
-                            <option value="">-- Select Section --</option>
-                            <option value="A">Section A</option>
-                            <option value="B">Section B</option>
-                            <option value="C">Section C</option>
-                        </select>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Section 2: Career Aspirations -->
-            <div class="survey-card">
-                <div class="section-header">
-                    <span class="section-num">2</span>
                     <h3 class="section-title">Target Career Path</h3>
                 </div>
                 <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 1rem;">
-                    Select the field closest to your current post-graduation goal:
+                    Optional. Choose the field closest to your current goal.
                 </p>
                 <div class="option-grid">
-                    <div class="selectable-card" onclick="selectCareer(this, 'Banking')">
+                    <div class="selectable-card" onclick="selectCareer(this, 'Investment Banking')">
                         <span class="card-icon">🏦</span>
                         <div class="card-title">Investment Banking (Sell-Side)</div>
                         <div class="card-desc">M&A, DCM/ECM, Sales & Trading, FX & Derivatives Structuring</div>
@@ -431,7 +376,7 @@
                         <div class="card-title">Trading</div>
                         <div class="card-desc">Proprietary Trading, Market Making</div>
                     </div>
-                    <div class="selectable-card" onclick="selectCareer(this, 'Asset Management)')">
+                    <div class="selectable-card" onclick="selectCareer(this, 'Asset Management')">
                         <span class="card-icon">📈</span>
                         <div class="card-title">Asset Management (Buy-Side)</div>
                         <div class="card-desc">Hedge Funds, Private Equity, Global Macro, Portfolio Management</div>
@@ -467,13 +412,12 @@
                         <div class="card-desc"></div>
                     </div>
                 </div>
-                <input type="hidden" id="selectedCareer" required>
             </div>
 
-            <!-- Section 3: Topic Eagerness -->
+            <!-- Section 2: Topic Eagerness -->
             <div class="survey-card">
                 <div class="section-header">
-                    <span class="section-num">3</span>
+                    <span class="section-num">2</span>
                     <h3 class="section-title">Topic Interest (Select up to 3)</h3>
                 </div>
                 <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 1rem;">
@@ -560,56 +504,18 @@
                 </div>
             </div>
 
-            <!-- Section 4: Background & Self-Assessment -->
-            <div class="survey-card">
-                <div class="section-header">
-                    <span class="section-num">4</span>
-                    <h3 class="section-title">Background & Expectations</h3>
-                </div>
-
-                <div class="slider-group" style="margin-bottom: 1.5rem;">
-                    <div class="slider-header">
-                        <span class="slider-label">Comfort with Quantitative / Mathematical Modeling</span>
-                        <span class="slider-val" id="mathVal">3 / 5</span>
-                    </div>
-                    <input type="range" id="mathSlider" data-discrete="true" min="1" max="5" value="3" oninput="document.getElementById('mathVal').innerText = this.value + ' / 5'">
-                    <div style="display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text-muted); margin-top: 0.3rem;">
-                        <span>Secondary (High) School Algebra</span>
-                        <span>Multi-Variable Calculus, Linear Algebra</span>
-                        <span>Proof-Based Math (Real Analysis)</span>
-                    </div>
-                </div>
-
-                <div>
-                    <label class="slider-label" style="display: block; margin-bottom: 0.5rem;">Any high-level questions about this course, or information about your background?</label>
-                    <textarea class="text-input-field" id="commentsText" placeholder=""></textarea>
-                </div>
-            </div>
-
             <!-- Submit Action -->
             <div style="text-align: center; margin-top: 2rem;">
                 <button type="submit" class="btn-submit">
-                    <span>Submit Icebreaker Survey</span>
+                    <span>Show my recommendations</span>
                     <span>→</span>
                 </button>
             </div>
         </form>
 
-        <!-- Live Cohort Results Dashboard -->
+        <!-- Learning recommendations -->
         <div class="results-section" id="resultsDashboard">
             
-            <div class="summary-box">
-                <div class="summary-title" id="receiptTitle">
-                    <span id="receiptIcon">…</span> <span id="receiptHeadline">Submitting your response…</span>
-                </div>
-                <p style="font-size: 0.95rem; color: var(--text-primary); margin-bottom: 0.5rem;" id="receiptDetail">
-                    Saved on this device. Waiting for the server to confirm receipt.
-                </p>
-                <div style="font-size: 0.85rem; color: var(--text-secondary);">
-                    Submission reference: <span class="hash-badge" id="receiptHash">&mdash;</span>
-                </div>
-            </div>
-
             <div class="survey-card">
                 <h3 class="section-title" style="margin-bottom: 1rem;">Personalized Learning Recommendations</h3>
                 <div id="personalizedRecs" style="font-size: 0.95rem; color: var(--text-secondary); line-height: 1.6;">
@@ -619,7 +525,7 @@
 
             <div style="text-align: center; margin-top: 1.5rem;">
                 <button class="btn-submit" style="background: var(--bg-surface); border: 1px solid var(--border-color); color: var(--text-primary);" onclick="resetSurvey()">
-                    ✎ Modify Response
+                    ✎ Change my answers
                 </button>
             </div>
         </div>
@@ -634,7 +540,6 @@
             document.querySelectorAll('.option-grid .selectable-card').forEach(c => c.classList.remove('selected'));
             cardElement.classList.add('selected');
             selectedCareerValue = careerName;
-            document.getElementById('selectedCareer').value = careerName;
         }
 
         function toggleTopic(itemElement, topicName) {
@@ -654,89 +559,6 @@
         function handleSurveySubmit(e) {
             e.preventDefault();
 
-            const fullName = document.getElementById('inputFullName').value.trim();
-            const studentId = document.getElementById('inputStudentId').value.trim();
-            const section = document.getElementById('inputSection').value.trim();
-
-            if (!fullName) {
-                alert('Please enter your Full Name.');
-                document.getElementById('inputFullName').focus();
-                return;
-            }
-
-            if (!section || !['A', 'B', 'C'].includes(section.toUpperCase())) {
-                alert('Please select a valid Course Section (Section A, B, or C).');
-                document.getElementById('inputSection').focus();
-                return;
-            }
-
-            // CUHK ID Validation: Must be only digits and EXACTLY 10 digits long
-            const cleanId = studentId.replace(/\s+/g, '');
-            if (!/^\d{10}$/.test(cleanId)) {
-                alert('Please enter a valid CUHK Student ID (must be exactly 10 digits).');
-                document.getElementById('inputStudentId').focus();
-                return;
-            }
-
-            if (!selectedCareerValue) {
-                alert('Please select a target career path.');
-                return;
-            }
-
-            // Persist identity across all interactive tools. Section was validated here
-            // but never stored, so every later game re-prompted for it.
-            if (!FINA3020Utils.setStudentCredentials(cleanId, fullName, section)) {
-                alert('Please check your name, 10-digit CUHK ID, and section.');
-                return;
-            }
-
-            const mathSkill = document.getElementById('mathSlider').value;
-            const comments = document.getElementById('commentsText').value;
-
-            // Keep the receipt only for this browser tab; it clears when the tab closes.
-            const surveyData = {
-                fullName: fullName,
-                studentId: cleanId,
-                career: selectedCareerValue,
-                topics: selectedTopics,
-                mathSkill: mathSkill,
-                comments: comments,
-                submittedAt: new Date().toISOString()
-            };
-
-            const saved = FINA3020Utils.recordResponse({
-                mode: 'Course_Survey',
-                ...surveyData
-            });
-
-            // The reference is the real submission id, not a random string. The old
-            // "receipt hash" was invented client-side before anything was sent, so it
-            // looked like proof of submission while proving nothing.
-            surveyData.hash = saved.submissionId;
-            FINA3020Storage.setItem('fina3020_icebreaker', JSON.stringify(surveyData));
-            document.getElementById('receiptHash').innerText = saved.submissionId;
-
-            document.getElementById('receiptIcon').innerText = '…';
-            document.getElementById('receiptHeadline').innerText = 'Submitting your response…';
-            document.getElementById('receiptDetail').innerText = 'Waiting for the server to confirm receipt.';
-            saved.deliveryPromise.then(confirmed => {
-                if (document.getElementById('receiptHash').innerText !== saved.submissionId) return;
-                const icon = document.getElementById('receiptIcon');
-                const headline = document.getElementById('receiptHeadline');
-                const detail = document.getElementById('receiptDetail');
-                if (confirmed) {
-                    icon.innerText = '✓';
-                    headline.innerText = 'Survey Response Confirmed';
-                    detail.innerText = 'Your response was received and recorded for Week 1.';
-                } else {
-                    icon.innerText = '!';
-                    headline.innerText = 'Not Yet Confirmed';
-                    detail.innerText = 'Your response is saved on this device but the server has not '
-                        + 'confirmed it. It will keep retrying, so leave this tab open. If it stays '
-                        + 'unconfirmed, tell the TA and quote the submission reference below.';
-                }
-            });
-
             // Hide Form, Show Results
             document.getElementById('icebreakerForm').style.display = 'none';
             const resultsDiv = document.getElementById('resultsDashboard');
@@ -749,7 +571,7 @@
         }
 
         function renderRecommendations(career, topics) {
-            let recHtml = `<p><strong>Career Focus (${career}):</strong> `;
+            let recHtml = career ? `<p><strong>Career focus: ${career}</strong><br>` : '<p><strong>Suggested starting points</strong><br>';
             if (career === 'Investment Banking') {
                 recHtml += `Pay close attention to <strong>Weeks 1–3</strong> (FX pricing, triangular arbitrage, and CIP/UIP parity) and <strong>Weeks 8–9</strong> (international banking & capital markets).`;
             } else if (career === 'Asset Management') {
@@ -761,12 +583,12 @@
             } else if (career === 'Policy & Research') {
                 recHtml += `Highlight <strong>Week 6</strong> (Balance of Payments & Twin Deficits), <strong>Week 11</strong> (US Dollar Dominance), and <strong>Week 12</strong> (Climate Finance & RenovaBio/CBIO markets).`;
             } else {
-                recHtml += `The course builds from cash flow mechanics (Weeks 1–3) to corporate decisions (Weeks 4–5) and macro policy (Weeks 6–12).`;
+                recHtml += `Start with the FX lab in Week 1 and the funding desk in Week 2. Then try applying those ideas to hedging in Week 4 and cross-border payments in Week 10.`;
             }
             recHtml += `</p>`;
 
             if (topics.length > 0) {
-                recHtml += `<p style="margin-top: 0.5rem;"><strong>Selected Priority Topics:</strong> You flagged ${topics.join(', ')}. Problem sets will include targeted extensions on these areas.</p>`;
+                recHtml += `<p style="margin-top: 0.5rem;"><strong>Selected Priority Topics:</strong> ${topics.join(', ')}.</p>`;
             }
 
             document.getElementById('personalizedRecs').innerHTML = recHtml;
@@ -858,72 +680,6 @@
             document.getElementById('resultsDashboard').style.display = 'none';
         }
 
-        function refreshSurveyReceipt() {
-            let data;
-            try { data = JSON.parse(FINA3020Storage.getItem('fina3020_icebreaker') || 'null'); } catch (error) { return; }
-            if (!data || !FINA3020Utils.isIdentityConfirmedForSession()) return;
-            const entry = FINA3020Utils._readHistory().find(row => row.submissionId === data.hash);
-            const confirmed = entry && entry.delivered;
-            document.getElementById('receiptIcon').innerText = confirmed ? '✓' : '!';
-            document.getElementById('receiptHeadline').innerText = confirmed ? 'Survey Response Confirmed' : 'Not Yet Confirmed';
-            document.getElementById('receiptDetail').innerText = confirmed
-                ? 'Your response was received and recorded for Week 1.'
-                : 'Your response has not been confirmed. Keep this tab open and use Retry submissions below, or export a copy for the TA.';
-        }
-        FINA3020Utils.onDeliveryChange(refreshSurveyReceipt);
-        window.addEventListener('pageshow', refreshSurveyReceipt);
-
-        // Restore if previously submitted
-        window.addEventListener('DOMContentLoaded', () => {
-            let data = null;
-            try {
-                data = JSON.parse(FINA3020Storage.getItem('fina3020_icebreaker') || 'null');
-            } catch (e) {
-                data = null;
-            }
-
-            // Identity must be confirmed before anything personal is revealed or
-            // pre-filled. On a shared or lab machine this page previously opened
-            // straight onto the previous student's answers, name and CUHK ID.
-            let trusted = FINA3020Utils.isIdentityConfirmedForSession();
-            if (!trusted && data && data.studentId) {
-                trusted = confirm(
-                    `This device has a saved Week 1 survey response from:\n\n` +
-                    `    ${data.fullName}\n    CUHK ID ${data.studentId}\n\n` +
-                    `Click OK if that is you.\nClick Cancel to complete the survey as someone else.`
-                );
-                if (trusted) {
-                    FINA3020Utils.markIdentityConfirmedForSession();
-                } else {
-                    FINA3020Utils.clearSensitiveData();
-                    data = null;
-                }
-            }
-
-            if (!trusted) return; // leave a blank form for the next student
-
-            const savedId = FINA3020Utils.getStudentID();
-            const savedName = FINA3020Utils.getFullName();
-            if (savedId && document.getElementById('inputStudentId')) {
-                document.getElementById('inputStudentId').value = savedId;
-            }
-            if (savedName && document.getElementById('inputFullName')) {
-                document.getElementById('inputFullName').value = savedName;
-            }
-
-            document.getElementById('inputSection').value = FINA3020Utils.getSection() || '';
-
-            if (data) {
-                selectedCareerValue = data.career;
-                selectedTopics = data.topics || [];
-                document.getElementById('receiptHash').innerText = data.hash || '—';
-                refreshSurveyReceipt();
-                renderRecommendations(data.career, selectedTopics);
-
-                document.getElementById('icebreakerForm').style.display = 'none';
-                document.getElementById('resultsDashboard').style.display = 'block';
-            }
-        });
     </script>
 </body>
 </html>

@@ -5,13 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow, noarchive">
     <meta name="referrer" content="no-referrer">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'; worker-src 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'">
     <title>Foreign Project Committee Game | FINA3020 Week 5</title>
     <!-- Chart.js -->
     <script src="vendor/chart.umd-4.4.7.js"></script>
     <!-- Custom Design System & Shared Utils -->
     <link rel="stylesheet" href="css/design_system.css">
-    <script src="js/common_utils.js?v=20261101-reliability"></script>
+    <script src="js/common_utils.js?v=20261127-practice"></script>
     <style>
         .app-container {
             width: 100%;
@@ -376,12 +376,15 @@
 </style>
 <link rel="stylesheet" href="css/numeric_controls.css?v=20260909">
 <script src="js/numeric_controls.js?v=20260909" defer></script>
-<link rel="stylesheet" href="css/mobile.css?v=20260909">
+<link rel="stylesheet" href="css/mobile.css?v=20261127-practice">
+<link rel="stylesheet" href="css/practice_notice.css">
 </head>
 <body class="dark-theme quick-mode">
+<p class="practice-notice" role="note"><strong>The deadline for participation credit has passed.</strong> You can still play these games to study.</p>
+
 <nav class="course-navigation" aria-label="Course games">
     <a href="./">← Game list</a>
-    <details><summary>Return to this game later</summary><p>Open this page in Safari or Chrome, then bookmark it or find it in your browser history. If your QR scanner opened an in-app window, use its menu to open in your browser. The game link stays the same. Keep this tab open until submissions are confirmed.</p></details>
+    <details><summary>Return to this game later</summary><p>Open this page in Safari or Chrome, then bookmark it or find it in your browser history. If your QR scanner opened an in-app window, use its menu to open in your browser. The game link stays the same.</p></details>
 </nav>
     <div class="app-container">
         <!-- Header -->
@@ -396,8 +399,6 @@
                 </div>
                 <div class="header-actions">
                     <button class="btn btn-secondary" id="btn-projector-toggle" onclick="FINA3020Utils.toggleProjectorMode()" title="Toggle big screen mode (press P)">📽️ Big Text</button>
-                    <button class="btn btn-gold" id="btn-student-id" onclick="FINA3020Utils.ensureStudentCredentials(true)">CUHK ID: Not Set</button>
-                    <button class="btn btn-secondary" onclick="FINA3020Utils.exportResponsesCSV()">Export (.csv)</button>
                 </div>
             </div>
         </header>
@@ -406,14 +407,14 @@
         <main class="main-content">
             <!-- Stepper -->
             <div class="stage-stepper">
-                <div class="stepper-step active" id="step-1"><div class="step-num">1</div><span>1. Registration</span></div>
+                <div class="stepper-step active" id="step-1"><div class="step-num">1</div><span>1. Setup</span></div>
                 <div class="stepper-step" id="step-2"><div class="step-num">2</div><span><span class="quick-only">2. Unhedged NPV</span><span class="full-only">2. Baseline NPV &amp; Hedge</span></span></div>
                 <div class="stepper-step full-only" id="step-3"><div class="step-num">3</div><span>3. Policy Shock</span></div>
                 <div class="stepper-step full-only" id="step-4"><div class="step-num">4</div><span>4. Probability &amp; Breakeven</span></div>
                 <div class="stepper-step" id="step-5"><div class="step-num"><span class="quick-only">3</span><span class="full-only">5</span></div><span><span class="quick-only">3. Exit Reflection</span><span class="full-only">5. Exit Reflection</span></span></div>
             </div>
 
-            <!-- STAGE 1: Registration -->
+            <!-- STAGE 1: Setup -->
             <div id="stage-1-panel" class="glass-panel">
                 <h2 class="section-title">Stage 1: Investment Committee Setup</h2>
                 <p class="description">
@@ -425,35 +426,16 @@
                     Exchange rates are quoted as USD per 1 EUR, so a lower spot rate means the USD has appreciated.
                 </p>
 
-                <div class="mobile-stack form-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin: 1.5rem 0;">
-                    <div>
-                        <label class="field-label" for="input-student-id">CUHK Student ID(s):</label>
-                        <input type="text" id="input-student-id" class="input-field" placeholder="e.g. 1155123456" style="width:100%;">
-                    </div>
-                    <div>
-                        <label class="field-label" for="input-student-name">Full Name(s):</label>
-                        <input type="text" id="input-student-name" class="input-field" placeholder="e.g. Seon LOU; John CHAN" style="width:100%;">
-                    </div>
-                    <div>
-                        <label class="field-label" for="input-section">Section:</label>
-                        <select id="input-section" class="input-field" style="width:100%;">
-                            <option value="">-- Select Section --</option>
-                            <option value="A">Section A</option>
-                            <option value="B">Section B</option>
-                            <option value="C">Section C</option>
-                        </select>
-                    </div>
-                </div>
 
                 <div class="formula-card">
-                    <div class="formula-line"><strong>Quick version:</strong> compute the unhedged NPV, choose Accept or Reject, then submit the exit reflection.</div>
+                    <div class="formula-line"><strong>Quick version:</strong> compute the unhedged NPV, choose Accept or Reject, then write the exit reflection.</div>
                     <div class="formula-line"><strong>Full version, each round:</strong></div>
                     <div class="formula-line">1. Compute the parent NPV, unhedged and with forwards. Pick an FX policy and Accept or Reject.</div>
                     <div class="formula-line">2. A host policy shock freezes and taxes the Year 2 cash flow. Recompute the NPV.</div>
                     <div class="formula-line">3. Find the breakeven probability of total loss. Hint buttons and the formula reference at the bottom are always available.</div>
                 </div>
 
-                <button class="btn btn-primary" onclick="goToStage(2)" style="width:100%;">Lock Setup &amp; Start Round 1 &rarr;</button>
+                <button class="btn btn-primary" onclick="goToStage(2)" style="width:100%;">Start Round 1 &rarr;</button>
             </div>
 
             <!-- STAGE 2: Baseline valuation and hedge -->
@@ -619,7 +601,7 @@
             <!-- STAGE 5: Exit reflection -->
             <div id="stage-5-panel" class="glass-panel" style="display:none;">
                 <h2 class="section-title"><span class="quick-only">Stage 3</span><span class="full-only">Stage 5</span>: Analytical Exit Reflection</h2>
-                <p class="description">Submit your 1-2 sentence analytical response to earn participation credit for Week 5.</p>
+                <p class="description">Use one or two sentences to explain your decision.</p>
 
                 <div class="table-container"><table class="financial-table" id="s5-summary"></table></div>
 
@@ -632,8 +614,6 @@
                     <textarea id="reflection-text" class="input-field" rows="4" placeholder="Enter your 1-2 sentence analytical explanation..." style="width:100%; resize:vertical; font-family:'Inter', sans-serif; box-sizing:border-box;"></textarea>
                 </div>
 
-                <button class="btn btn-gold" id="btn-submit-game" onclick="submitGameResponse()" style="width:100%;">Submit Participation Response &rarr;</button>
-                <div id="submission-feedback" style="margin-top:1rem; font-size:1.05rem; text-align:center;"></div>
             </div>
 
             <!-- Formula reference, visible at every stage -->
@@ -798,18 +778,6 @@
 
         function goToStage(n) {
             if (n === 2 && currentStage === 1) {
-                const id = $('input-student-id').value.trim();
-                const name = $('input-student-name').value.trim();
-                const section = $('input-section').value;
-                if (id && name && section) {
-                    if (!FINA3020Utils.setStudentCredentials(id, name, section)) {
-                        alert('Enter your full name, valid 10-digit CUHK ID, and section before continuing.');
-                        return;
-                    }
-                } else if (!FINA3020Utils.getStudentID()) {
-                    alert('Please enter your 10-digit CUHK Student ID, Name, and Section.');
-                    return;
-                }
                 startRound(0);
                 return;
             }
@@ -1128,58 +1096,7 @@
             $('reflection-prompt').innerText = '"' + currentPrompt() + '"';
         }
 
-        async function submitGameResponse() {
-            const reflection = $('reflection-text').value.trim();
-            if (!reflection) {
-                alert('Please enter your exit reflection before submitting.');
-                return;
-            }
-            const btn = $('btn-submit-game');
-            const feedback = $('submission-feedback');
-            btn.disabled = true;
-            btn.innerText = 'Submitting...';
-            try {
-                const response = FINA3020Utils.recordResponse({
-                    mode: 'Project_Committee',
-                    targetTab: 'Project_Committee',
-                    question: fullMode
-                        ? 'Accept or reject the foreign project and evaluate taxes, FX hedging and shock risk over four rounds.'
-                        : 'Compute the unhedged parent NPV and accept or reject the foreign project.',
-                    gameMode: fullMode ? 'full' : 'quick',
-                    reflectionPrompt: currentPrompt(),
-                    responseText: $('reflection-text').value,
-                    activityName: 'Foreign Project Committee',
-                    week: 5,
-                    scenario: { ...gameState, rounds: roundLog },
-                    baselineDecision: gameState.baselineDecision,
-                    taxRegime: gameState.taxRegime,
-                    hedgeChoice: gameState.hedgeChoice,
-                    shockProbability: gameState.shockProb,
-                    rounds: roundLog,
-                    reflection: reflection
-                });
-                const confirmed = await response.deliveryPromise;
-                btn.innerText = confirmed ? 'Response recorded ✓' : 'Submission queued';
-                feedback.innerHTML = confirmed
-                    ? `<span class="pos" style="font-weight:700;">&#10004; Response successfully recorded and receipt verified! (ID: ${response.receiptId})</span>`
-                    : `<span class="k-w">Response saved on this device. Keep this tab open. Use Retry pending submissions below, or export a copy for the TA.</span>`;
-            } catch (err) {
-                feedback.innerHTML = `<span class="neg" style="font-weight:700;">Error: ${err.message}</span>`;
-                btn.disabled = false;
-                btn.innerText = 'Submit Participation Response →';
-            }
-        }
-
         window.addEventListener('DOMContentLoaded', () => {
-            const studentId = FINA3020Utils.getStudentID();
-            const fullName = FINA3020Utils.getFullName();
-            const section = FINA3020Utils.getSection();
-            if (studentId) {
-                $('input-student-id').value = studentId;
-                $('btn-student-id').innerText = `ID: ${studentId} | ${fullName}`;
-            }
-            if (fullName) $('input-student-name').value = fullName;
-            if (section) $('input-section').value = section;
             renderRoundBars();
             const relabel = () => {
                 const on = document.body.classList.contains('projector-mode');

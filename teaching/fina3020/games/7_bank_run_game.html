@@ -5,11 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow, noarchive">
     <meta name="referrer" content="no-referrer">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'; worker-src 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'">
     <title>Bank Runs: Beliefs and Fundamentals | FINA3020 CUHK</title>
     <!-- Custom Design System & Shared Utils -->
     <link rel="stylesheet" href="css/design_system.css">
-    <script src="js/common_utils.js?v=20261101-reliability"></script>
+    <script src="js/common_utils.js?v=20261127-practice"></script>
     <style>
         .app-container {
             width: 100%;
@@ -366,7 +366,7 @@
             box-shadow: var(--shadow-lg);
         }
     </style>
-<link rel="stylesheet" href="css/mobile.css?v=20260909">
+<link rel="stylesheet" href="css/mobile.css?v=20261127-practice">
 <style>
     [hidden] { display: none !important; }
     .stage-stepper { align-items: stretch; padding: .75rem; gap: .5rem; }
@@ -401,11 +401,14 @@
     .input-field { box-sizing: border-box; }
     @media (max-width: 600px) { .card { padding: 1.15rem; } .main-content { padding: 0 .75rem 2rem; } .stage-stepper { justify-content: flex-start; } }
 </style>
+<link rel="stylesheet" href="css/practice_notice.css">
 </head>
 <body class="dark-theme">
+<p class="practice-notice" role="note"><strong>The deadline for participation credit has passed.</strong> You can still play these games to study.</p>
+
 <nav class="course-navigation" aria-label="Course games">
     <a href="./">← Game list</a>
-    <details><summary>Return to this game later</summary><p>Bookmark this page in Safari or Chrome. Your work survives a refresh in this tab when browser storage is available. Keep the tab open until your reflection has a receipt, or export a copy.</p></details>
+    <details><summary>Return to this game later</summary><p>Bookmark this page in Safari or Chrome. Your work survives a refresh in this tab when browser storage is available.</p></details>
 </nav>
 <div class="app-container">
 <header class="app-header"><div class="header-inner">
@@ -413,7 +416,7 @@
         <h1 class="app-title">Week 7: Bank Runs</h1>
         <p class="app-subtitle">Beliefs, fundamentals, and bank failure</p>
     </div></div>
-    <div class="header-actions"><button class="btn btn-secondary" onclick="FINA3020Utils.exportResponsesCSV()">Export my responses</button></div>
+    <div class="header-actions"></div>
 </div></header>
 <main class="main-content">
     <nav class="stage-stepper" aria-label="Game stages">
@@ -429,16 +432,11 @@
     <section id="stage-1-panel" class="card">
         <h2 class="card-title">Setup: you can wait, but will you?</h2>
         <p class="section-desc">You deposited $1. You can wait until the bank’s loans mature, or join the early withdrawal queue. Compare what happens when beliefs change and when loans lose value.</p>
-        <div class="form-grid">
-            <div class="form-group"><label for="cuhk-id">Your 10-digit CUHK ID</label><input id="cuhk-id" class="input-field" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="1155123456"></div>
-            <div class="form-group"><label for="student-name">Your full name</label><input id="student-name" class="input-field" maxlength="160" autocomplete="name" placeholder="Given name SURNAME"></div>
-            <div class="form-group"><label for="student-section">Section</label><select id="student-section" class="input-field"><option value="">Choose section</option><option>A</option><option>B</option><option>C</option></select></div>
-        </div>
         <div class="case-grid">
             <div class="case"><h3>The bank</h3><p>100 depositors put in $1 each. The bank invests the $100 in long-term loans.</p><p>Selling $1 of loans early raises <strong>$0.90</strong>. In the first exercise, holding it to maturity returns <strong>$1.50</strong>.</p></div>
             <div class="case"><h3>The deposit contract</h3><p>30 depositors need cash now. The other 70, including you, can wait.</p><p>The bank promises <strong>$1 now</strong> or <strong>$1.40 at maturity</strong>. Payments depend on the assets available.</p></div>
         </div>
-        <p class="quiet">Other depositors are simulated. Decisions and results appear immediately; only your final reflection needs an internet connection. You can revisit any unlocked tab.</p>
+        <p class="quiet">Other depositors are simulated. Decisions and results appear immediately. You can revisit any unlocked tab.</p>
         <div class="actions"><button class="btn btn-gold" onclick="goToStage(2)">Start the comparison →</button></div>
         <div class="explanation"><strong>Why banks are vulnerable</strong><p>Depositors can ask for cash before loans mature. Early withdrawals force the bank to sell loans and give up future income. This exercise uses a simplified contract to show that mechanism.</p></div>
     </section>
@@ -484,9 +482,8 @@
         <div id="choice-summary" class="table-scroll"></div>
         <label for="exit-reflection">In 2–3 sentences, explain how Diamond–Dybvig and Goldstein–Pauzner differ. How does Verner’s evidence change the way you interpret a bank run?</label>
         <textarea id="exit-reflection" class="reflection-textarea" maxlength="5000" placeholder="Use one result from the game to support your explanation." style="margin-top:1rem;"></textarea>
-        <div class="actions"><button class="btn btn-secondary" onclick="jumpToStage(4)">← Runs and failures</button><button class="btn btn-gold" id="btn-submit-game" onclick="submitFinalResponse()">Submit participation</button><button class="btn btn-secondary" id="retry-submission" onclick="retrySubmission()" hidden>Retry saved response</button></div>
-        <p id="submission-feedback" role="status" aria-live="polite"></p>
-        <div class="explanation"><strong>Before you finish</strong><p>Review your choices using the tabs above. Submission saves your choices and full reflection together. Keep this tab open until you see a receipt. If the connection fails, retry or export your response.</p></div>
+        <div class="actions"><button class="btn btn-secondary" onclick="jumpToStage(4)">← Runs and failures</button></div>
+        <div class="explanation"><strong>Before you finish</strong><p>Review your choices using the tabs above. Compare your choices with the outcomes as you write.</p></div>
     </section>
 
     <section class="card reference" aria-label="Explanation and sources">
@@ -515,7 +512,7 @@
 <script>
 'use strict';
 const VERSION = '2026-10-04-bank-run-v2';
-const DRAFT_KEY = 'fina3020_bankrun_v2';
+const DRAFT_KEY = 'fina3020_practice_bankrun_v2';
 const $ = id => document.getElementById(id);
 const GP_CASES = [
     {id:'strong', name:'Bank A', theta:95, signal:99},
@@ -528,8 +525,7 @@ const EVIDENCE = [
     {name:'Weak loans · no run', theta:0, n:30, support:false, text:'Only the 30 people who need cash withdraw. Even so, the remaining loans pay just $60 at maturity, below the $70 principal owed to those who wait. Asset losses cause a shortfall without a run.'},
     {name:'Sound loans · run with support', theta:100, n:100, support:true, text:'An emergency lender advances $100 against loans worth $150 at maturity. All depositors receive $1 now. When the loans mature, the bank repays the lender. Support prevents forced sales in this example.'}
 ];
-let state = {version:VERSION, stage:1, maxStage:1, identity:{id:'',name:'',section:''}, dd:{calm:null,run:null}, gp:{strong:null,middle:null,weak:null}, ddRevealed:false, gpRevealed:false, evidence:0, evidenceSeen:[], reflection:'', submissionId:null};
-let submitting = false;
+let state = {version:VERSION, stage:1, maxStage:1, dd:{calm:null,run:null}, gp:{strong:null,middle:null,weak:null}, ddRevealed:false, gpRevealed:false, evidence:0, evidenceSeen:[], reflection:''};
 function money(x) { return '$' + x.toFixed(2); }
 // Scroll the warning into view; it sits above the panels and is off-screen near the buttons.
 function say(message) { $('game-message').textContent = message; if(message) $('game-message').scrollIntoView?.({behavior:'smooth',block:'center'}); }
@@ -576,7 +572,7 @@ function buildCases() {
 }
 function complete(group) { return Object.values(state[group]).every(c=>c==='hold'||c==='withdraw'); }
 function choose(group,id,choice) {
-    if(state.submissionId || !['dd','gp'].includes(group) || !(id in state[group]) || !['hold','withdraw'].includes(choice)) return;
+    if(!['dd','gp'].includes(group) || !(id in state[group]) || !['hold','withdraw'].includes(choice)) return;
     state[group][id]=choice;
     saveDraft(); render(); say('');
 }
@@ -588,13 +584,7 @@ function revealGP() {
     if(!complete('gp')) { say('Choose Wait or Withdraw for each bank first.'); return; }
     state.gpRevealed=true; saveDraft(); render(); say('');
 }
-function validateIdentity() {
-    const id=$('cuhk-id').value.trim(), name=$('student-name').value.trim(), section=$('student-section').value;
-    if(!FINA3020Utils.setStudentCredentials(id,name,section)) { say('Enter your name, one 10-digit CUHK ID, and section.'); return false; }
-    state.identity={id:FINA3020Utils.getStudentID(),name,section}; return true;
-}
 function canEnter(n) {
-    if(n>=2 && !validateIdentity()) return false;
     if(n>=3 && (!state.ddRevealed || !complete('dd'))) { say('Compare both Diamond–Dybvig cases first.'); return false; }
     if(n>=4 && (!state.gpRevealed || !complete('gp'))) { say('Reveal the three signal cases first.'); return false; }
     if(n>=5 && state.evidenceSeen.length<4) { say('Open all four runs-and-failures cases first.'); return false; }
@@ -646,7 +636,7 @@ function render() {
         if(i===state.stage) b.setAttribute('aria-current','step'); else b.removeAttribute('aria-current');
     }
     for(const group of ['dd','gp']) for(const id of Object.keys(state[group])) for(const c of ['hold','withdraw']) {
-        const b=$(group+'-'+id+'-'+c); b.disabled=!!state.submissionId;
+        const b=$(group+'-'+id+'-'+c);
         b.classList.toggle('selected',state[group][id]===c); b.setAttribute('aria-pressed',String(state[group][id]===c));
     }
     $('dd-results').hidden=!state.ddRevealed; $('gp-results').hidden=!state.gpRevealed;
@@ -654,22 +644,17 @@ function render() {
     $('evidence-next').disabled=state.evidenceSeen.length<4;
     if(state.ddRevealed) renderDD(); if(state.gpRevealed) renderGP(); renderEvidence();
     if(state.stage===5) $('choice-summary').innerHTML=table(['Exercise','Your choices'],[['Diamond–Dybvig','Others wait: '+label(state.dd.calm)+'; others run: '+label(state.dd.run)],['Private signals',GP_CASES.map(c=>c.name+': '+label(state.gp[c.id])).join('; ')]]);
-    for(const id of ['cuhk-id','student-name','student-section','exit-reflection']) $(id).disabled=!!state.submissionId;
-    $('reveal-dd').disabled=!!state.submissionId; $('reveal-gp').disabled=!!state.submissionId;
-    renderReceipt();
 }
 function label(c) { return c==='hold'?'Wait':c==='withdraw'?'Withdraw':'—'; }
 function saveDraft() {
     state.reflection=$('exit-reflection').value;
-    state.identity={id:$('cuhk-id').value,name:$('student-name').value,section:$('student-section').value};
     FINA3020Storage.setItem(DRAFT_KEY,JSON.stringify(state));
-    $('draft-status').textContent=FINA3020Storage.available?'Progress is saved in this tab. Click an unlocked tab to go back.':'Browser storage is unavailable. Keep this tab open and export your response before leaving.';
+    $('draft-status').textContent=FINA3020Storage.available?'Progress is saved in this tab. Click an unlocked tab to go back.':'Progress is available while this page is open.';
 }
 function restoreDraft() {
     try {
         const saved=JSON.parse(FINA3020Storage.getItem(DRAFT_KEY)||'null');
         if(saved && saved.version===VERSION) {
-            if(saved.identity && typeof saved.identity==='object') state.identity={id:String(saved.identity.id||''),name:String(saved.identity.name||''),section:String(saved.identity.section||'')};
             for(const group of ['dd','gp']) for(const id of Object.keys(state[group])) if(['hold','withdraw'].includes(saved[group]?.[id])) state[group][id]=saved[group][id];
             state.ddRevealed=saved.ddRevealed===true && complete('dd'); state.gpRevealed=saved.gpRevealed===true && complete('gp') && state.ddRevealed;
             state.evidenceSeen=Array.isArray(saved.evidenceSeen)?[...new Set(saved.evidenceSeen.filter(i=>Number.isInteger(i)&&i>=0&&i<4))]:[];
@@ -678,60 +663,13 @@ function restoreDraft() {
             const permitted=state.gpRevealed?(state.evidenceSeen.length===4?5:4):state.ddRevealed?3:2;
             state.maxStage=Math.max(1,Math.min(Number.isInteger(saved.maxStage)?saved.maxStage:1,permitted));
             state.stage=Math.max(1,Math.min(Number.isInteger(saved.stage)?saved.stage:1,state.maxStage));
-            state.submissionId=typeof saved.submissionId==='string'?saved.submissionId:null;
         }
     } catch (_) { say('The saved draft could not be read. You can start again.'); }
-    // Recover a receipt even if navigation interrupted the save just after recording.
-    const records=FINA3020Utils._readHistory().filter(r=>r.targetTab==='Bank_Run' && r.activityVersion===VERSION && r.studentId===state.identity.id);
-    if(!state.submissionId && records.length) {
-        const record=records[records.length-1]; state.submissionId=record.submissionId;
-        state.reflection=record.responseText; state.dd={...record.ddChoices}; state.gp={...record.gpChoices};
-        state.ddRevealed=true; state.gpRevealed=true; state.evidenceSeen=[0,1,2,3]; state.stage=state.maxStage=5;
-    }
-    $('cuhk-id').value=state.identity.id||FINA3020Utils.getStudentID();
-    $('student-name').value=state.identity.name||FINA3020Utils.getFullName();
-    $('student-section').value=state.identity.section||FINA3020Utils.getSection();
     $('exit-reflection').value=state.reflection;
-}
-function renderReceipt() {
-    const entry=state.submissionId?FINA3020Utils._readHistory().find(r=>r.submissionId===state.submissionId):null;
-    $('btn-submit-game').disabled=submitting||!!state.submissionId;
-    $('retry-submission').hidden=!state.submissionId||!!entry?.delivered;
-    $('retry-submission').disabled=submitting;
-    if(entry?.delivered) $('submission-feedback').textContent='Saved. Receipt: '+entry.receiptId+'. You can now close this tab.';
-    else if(state.submissionId) $('submission-feedback').textContent=submitting?'Sending your saved response. You can still review the game.':'Your response is saved in this tab and queued. Keep the tab open, retry after reconnecting, or export a copy.';
-}
-async function submitFinalResponse() {
-    if(submitting||state.submissionId) return;
-    if(!canEnter(5)) return;
-    const raw=$('exit-reflection').value;
-    if(!raw.trim()) { say('Write your reflection before submitting.'); return; }
-    submitting=true; say(''); renderReceipt();
-    try {
-        const response=FINA3020Utils.recordResponse({
-            mode:'Bank_Run_Game', targetTab:'Bank_Run', activityName:'Bank Run Game', activityVersion:VERSION, week:7, recordType:'final',
-            question:'How do Diamond–Dybvig and Goldstein–Pauzner differ, and how does Verner’s evidence affect your interpretation of a bank run?',
-            responseText:raw, reflection:raw,
-            ddChoices:{...state.dd}, gpChoices:{...state.gp}, evidenceSeen:[...state.evidenceSeen],
-            ddResults:[decisionOutcome(100,30,state.dd.calm),decisionOutcome(100,99,state.dd.run)],
-            gpResults:GP_CASES.map(c=>({...c,...decisionOutcome(c.theta,30+peerWithdrawals(c.theta),state.gp[c.id])})),
-            simulation:{depositors:100,earlyConsumers:30,liquidationValue:.9,promisedEarly:1,promisedLate:1.4,peerSignalCutoff:70,noiseHalfWidth:10,liveClassData:false}
-        });
-        state.submissionId=response.submissionId; saveDraft(); render();
-        await response.deliveryPromise;
-    } catch(err) { $('submission-feedback').textContent='Unable to submit: '+err.message; }
-    finally { submitting=false; renderReceipt(); }
-}
-async function retrySubmission() {
-    if(submitting||!state.submissionId) return;
-    submitting=true; renderReceipt();
-    try { await FINA3020Utils.flushPending(); }
-    finally { submitting=false; renderReceipt(); }
 }
 document.addEventListener('DOMContentLoaded',()=>{
     buildCases(); restoreDraft(); render(); saveDraft();
-    for(const id of ['cuhk-id','student-name','student-section','exit-reflection']) $(id).addEventListener('input',saveDraft);
-    FINA3020Utils.onDeliveryChange(()=>renderReceipt());
+    $('exit-reflection').addEventListener('input',saveDraft);
 });
 </script>
 </body>

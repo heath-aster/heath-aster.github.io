@@ -5,13 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow, noarchive">
     <meta name="referrer" content="no-referrer">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'; worker-src 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'">
     <title>Carry-Trade Tournament | FINA3020 CUHK</title>
     <!-- Chart.js -->
     <script src="vendor/chart.umd-4.4.7.js"></script>
     <!-- Custom Design System & Shared Utils -->
     <link rel="stylesheet" href="css/design_system.css">
-    <script src="js/common_utils.js?v=20261101-reliability"></script>
+    <script src="js/common_utils.js?v=20261127-practice"></script>
     <style>
         .stage-stepper {
             display: flex;
@@ -480,12 +480,15 @@
     </style>
 <link rel="stylesheet" href="css/numeric_controls.css?v=20260909">
 <script src="js/numeric_controls.js?v=20260918" defer></script>
-<link rel="stylesheet" href="css/mobile.css?v=20260909">
+<link rel="stylesheet" href="css/mobile.css?v=20261127-practice">
+<link rel="stylesheet" href="css/practice_notice.css">
 </head>
 <body>
+<p class="practice-notice" role="note"><strong>The deadline for participation credit has passed.</strong> You can still play these games to study.</p>
+
 <nav class="course-navigation" aria-label="Course games">
     <a href="week3/">← Week 3 game page</a>
-    <details><summary>Return to this game later</summary><p>Open this page in Safari or Chrome, then bookmark it or find it in your browser history. If your QR scanner opened an in-app window, use its menu to open in your browser. The game link stays the same. Keep this tab open until submissions are confirmed.</p></details>
+    <details><summary>Return to this game later</summary><p>Open this page in Safari or Chrome, then bookmark it or find it in your browser history. If your QR scanner opened an in-app window, use its menu to open in your browser. The game link stays the same.</p></details>
 </nav>
 
     <header class="app-header">
@@ -498,8 +501,6 @@
         </div>
         <div class="header-actions" style="display:flex; align-items:center; gap:0.75rem;">
             <button class="btn btn-secondary" id="btn-projector-toggle" onclick="FINA3020Utils.toggleProjectorMode()" title="Toggle big screen projection mode (Press P)">📽️ Big Screen</button>
-            <button class="btn btn-gold" id="btn-student-id" onclick="FINA3020Utils.ensureStudentCredentials(true)">Set Name & CUHK ID</button>
-            <button class="btn btn-secondary" onclick="FINA3020Utils.exportResponsesCSV()">Export Responses (.csv)</button>
         </div>
     </header>
 
@@ -539,32 +540,13 @@
             </div>
         </div>
 
-        <!-- STAGE 1: IDENTIFICATION & HYPOTHESIS -->
+        <!-- STAGE 1: FORECAST -->
         <div id="stage1" class="glass-panel" style="padding: 2rem;">
             <h2 style="font-family:'Outfit'; color:var(--cuhk-gold-light); margin-bottom: 0.5rem;">Stage 1: Your Forecast</h2>
             <p style="color:var(--text-secondary); margin-bottom: 1.5rem;">
                 Welcome to the FINA3020 Carry-Trade Tournament. You manage a foreign exchange funding desk with <strong>$100,000 USD equity</strong> base capital. Before building your portfolio, form your initial hypothesis:
             </p>
 
-            <div class="mobile-stack form-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
-                <div>
-                    <label style="display:block; margin-bottom:0.5rem; font-weight:600; color:var(--text-secondary); font-size:0.85rem;">CUHK Student ID(s):</label>
-                    <input type="text" id="studentIdInput" class="input-field" placeholder="e.g. 1155123456" style="width:100%; box-sizing:border-box;" required>
-                </div>
-                <div>
-                    <label style="display:block; margin-bottom:0.5rem; font-weight:600; color:var(--text-secondary); font-size:0.85rem;">Student Full Name(s) (given name SURNAME; ...):</label>
-                    <input type="text" id="studentNameInput" class="input-field" placeholder="e.g. Seon LOU; John CHAN" style="width:100%; box-sizing:border-box;">
-                </div>
-                <div>
-                    <label style="display:block; margin-bottom:0.5rem; font-weight:600; color:var(--text-secondary); font-size:0.85rem;">Course Section:</label>
-                    <select id="sectionSelect" class="input-field" style="width:100%; box-sizing:border-box;" required>
-                        <option value="">-- Select Section --</option>
-                        <option value="A">Section A</option>
-                        <option value="B">Section B</option>
-                        <option value="C">Section C</option>
-                    </select>
-                </div>
-            </div>
 
             <div style="background:rgba(11,14,20,0.6); border:1px solid var(--border-color); border-radius:10px; padding:1.5rem; margin-bottom:1.5rem;">
                 <h4 style="color:var(--text-primary); margin-bottom:0.75rem;">Initial Prediction Question:</h4>
@@ -1082,7 +1064,7 @@
             <!-- ROUND HISTORY -->
             <div id="historyPanel4" style="display:none; background:rgba(19,24,34,0.95); border:1px solid var(--border-color); border-radius:12px; padding:1.25rem; margin-bottom:1.5rem;">
                 <h4 style="color:var(--cuhk-gold-light); font-family:'Outfit'; margin:0 0 0.35rem;">Your rounds so far</h4>
-                <p style="font-size:0.86rem; color:var(--text-secondary); margin:0 0 0.25rem;">Every round you run this session is recorded here and submitted with your reflection.</p>
+                <p style="font-size:0.86rem; color:var(--text-secondary); margin:0 0 0.25rem;">Compare the rounds you have played in this session.</p>
                 <div class="table-scroll"><table class="history-table" id="historyTable4"><thead>
                     <tr><th>Round</th><th>L</th><th>USD</th><th>BRL</th><th>MXN</th><th>Cash</th><th>Response</th><th>Quiet ROI</th><th>Stress ROI</th></tr>
                 </thead><tbody id="historyBody4"></tbody></table></div>
@@ -1097,12 +1079,11 @@
             </div>
         </div>
 
-        <!-- STAGE 5: EXIT REFLECTION & EXPORT -->
+        <!-- STAGE 5: EXIT REFLECTION -->
         <div id="stage5" class="glass-panel" style="padding: 2rem; display:none;">
-            <h2 style="font-family:'Outfit'; color:var(--cuhk-gold-light); margin-bottom: 0.5rem;">Stage 5: Individual Exit Reflection & Submission</h2>
+            <h2 style="font-family:'Outfit'; color:var(--cuhk-gold-light); margin-bottom: 0.5rem;">Stage 5: Individual Exit Reflection</h2>
             <p style="color:var(--text-secondary); margin-bottom: 1.5rem;">
-                Complete your 1-sentence reflection to log your participation score for Week 3. You may run as many rounds as you like
-                before submitting; every round you have run is recorded below and submitted with your answer. Submit once you are done.
+                Write a one-sentence reflection using the results from your rounds below.
             </p>
 
             <div style="margin-bottom:1.5rem;">
@@ -1115,19 +1096,10 @@
                 <textarea id="reflectionInput" class="reflection-textarea" placeholder="Type your 1-sentence analytical response here..."></textarea>
             </div>
 
-            <div style="display:flex; gap:1rem;">
-                <button class="btn btn-primary" onclick="submitFinalResponse()" style="flex:1;">Submit Response to Instructor & Log Score</button>
-                <button class="btn" onclick="FINA3020Utils.exportResponsesCSV()" style="background:rgba(255,255,255,0.1); color:#fff; border:1px solid var(--border-color);">Export CSV</button>
-            </div>
-
-            <div id="submissionAck" style="display:none; margin-top:1rem; padding:1rem; background:var(--success-bg); border:1px solid var(--success); border-radius:8px; color:var(--success); text-align:center;">
-                Submission status will appear here.
-            </div>
-
             <!-- ROUND HISTORY -->
             <div id="historyPanel5" style="display:none; background:rgba(19,24,34,0.95); border:1px solid var(--border-color); border-radius:12px; padding:1.25rem; margin-top:1.5rem;">
                 <h4 style="color:var(--cuhk-gold-light); font-family:'Outfit'; margin:0 0 0.35rem;">Your rounds so far</h4>
-                <p style="font-size:0.86rem; color:var(--text-secondary); margin:0 0 0.25rem;">These are submitted along with your reflection, so you can refer to them in your answer.</p>
+                <p style="font-size:0.86rem; color:var(--text-secondary); margin:0 0 0.25rem;">Use these results to support your reflection.</p>
                 <div class="table-scroll"><table class="history-table" id="historyTable5"><thead>
                     <tr><th>Round</th><th>L</th><th>USD</th><th>BRL</th><th>MXN</th><th>Cash</th><th>Response</th><th>Quiet ROI</th><th>Stress ROI</th></tr>
                 </thead><tbody id="historyBody5"></tbody></table></div>
@@ -1182,25 +1154,6 @@
         };
 
         function goToStage(stageNum) {
-            if (stageNum === 2 && currentStage === 1) {
-                const sId = document.getElementById('studentIdInput').value.trim();
-                const sName = document.getElementById('studentNameInput').value.trim();
-                const sec = document.getElementById('sectionSelect').value.trim();
-
-                if (!sId || !sName) {
-                    alert('Please enter your full name and 10-digit CUHK Student ID before proceeding.');
-                    return;
-                }
-                if (!sec || !['A', 'B', 'C'].includes(sec.toUpperCase())) {
-                    alert('Please select a valid Course Section (Section A, B, or C).');
-                    return;
-                }
-                if (!FINA3020Utils.setStudentCredentials(sId, sName, sec)) {
-                    alert('Please check your full name, 10-digit CUHK ID, and section.');
-                    return;
-                }
-            }
-
             if (stageNum === 3) {
                 if (document.querySelector('#stage2 [aria-invalid="true"]')) {
                     alert('Correct the highlighted allocation or leverage before continuing.');
@@ -1739,59 +1692,8 @@ No intraperiod margin rule or transaction costs are modeled; this result cannot 
             }
         }
 
-        function submitFinalResponse() {
-            const reflectionText = document.getElementById('reflectionInput').value;
-            if (!reflectionText || !reflectionText.trim()) {
-                alert('Please enter your 1-sentence exit reflection before submitting.');
-                return;
-            }
-
-            const payload = {
-                game: 'Carry-Trade Tournament (Week 3)',
-                targetTab: 'Carry_Trade',
-                question: 'Choose a carry portfolio, predict returns, respond to the crisis, and explain the outcome.',
-                responseText: document.getElementById('reflectionInput').value,
-                activityName: 'Carry Trade Tournament',
-                week: 3,
-                scenario: { ...portfolioState },
-                crashProbability: Number(document.getElementById('crashProbSlider').value) / 100,
-                section: document.getElementById('sectionSelect').value,
-                prediction: document.querySelector('input[name="predictionRadio"]:checked').value,
-                leverage: portfolioState.leverage,
-                allocations: { usd: portfolioState.usdPct, brl: portfolioState.brlPct, mxn: portfolioState.mxnPct },
-                crisisAction: selectedCrisisAction,
-                rounds: roundHistory.length,
-                roundHistory: roundHistory,
-                riskRead: (() => {
-                    const r = riskProfile(portfolioState);
-                    const clean = x => Number.isFinite(x) ? Number(x.toFixed(4)) : null;
-                    return {
-                        lossPerPointPct: clean(r.perPointPct),
-                        wipeoutPoints: clean(r.wipeoutPts),
-                        stressTestRoi: clean(r.stressRoi)
-                    };
-                })(),
-                finalRoi: document.getElementById('finalRoiVal').innerText,
-                reflection: reflectionText.trim()
-            };
-
-            const saved = FINA3020Utils.recordResponse(payload);
-            const ack = document.getElementById('submissionAck');
-            ack.style.display = 'block';
-            ack.innerText = 'Submitting response…';
-            saved.deliveryPromise.then(confirmed => {
-                ack.innerText = confirmed
-                    ? 'Response confirmed. Participation credit logged for Week 3.'
-                    : 'Response saved in this tab but NOT confirmed. Leave it open for retry, or export the CSV and contact the TA.';
-            });
-        }
-
         // Initialize on load
         document.addEventListener('DOMContentLoaded', () => {
-            const savedId = FINA3020Utils.getStudentID();
-            if (savedId) document.getElementById('studentIdInput').value = savedId;
-            document.getElementById('studentNameInput').value = FINA3020Utils.getFullName() || '';
-            document.getElementById('sectionSelect').value = FINA3020Utils.getSection() || '';
             updateAllocation();
         });
     </script>

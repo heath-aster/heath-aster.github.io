@@ -11,7 +11,6 @@ button:focus-visible, [data-game-choice]:focus-visible { outline:3px solid var(-
 .game-back { margin-top:1rem; }
 #draft-status { color:var(--text-secondary); font-size:.9rem; margin:1rem 0; }
 #game-message { color:var(--cuhk-gold-light); margin:1rem 0; }
-#submission-feedback { line-height:1.6; overflow-wrap:anywhere; }
 [data-game-choice] { cursor:pointer; }
 [data-game-choice][aria-disabled="true"] { cursor:default; }
 .game-table-scroll { overflow-x:auto; }

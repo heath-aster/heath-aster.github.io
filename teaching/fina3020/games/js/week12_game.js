@@ -1,14 +1,11 @@
-/* Week 12 controller. Shared course transport and receiver remain authoritative. */
+/* Week 12 controller. In-browser practice and model feedback. */
 const $=id=>document.getElementById(id), M=Week12Model;
 const fmt=n=>(Math.round((n+1e-10)*100)/100).toFixed(2);
-const COMPARISON_VERSION='2026-11-22-offers-v1';
-const VERSION='2026-11-02-week12-learning-v1',KEY='fina3020_week12_learning_v1';
+const VERSION='2026-11-02-week12-learning-v1',KEY='fina3020_practice_week12_v1';
 const VIEWS={example:1,practice:2,decision:3,waterfall:4,distribution:4,comparison:4,extension:4};
 const view=new URLSearchParams(window.location.search||'').get('view'),demo=Object.hasOwn(VIEWS,view);
-if(demo) FINA3020Utils.flushPending=async()=>0;
-const FIELDS=['student-id-input','student-name-input','student-section-input','reflection-input','fl-slider','sub-slider','grant-slider','fl-slider-s3','sub-slider-s3','grant-slider-s3','realized-state','junior-input','junior-answer','probability','probability-s3'];
-let transportNotice='';
-let state={stage:1,maxStage:1,practiceIndex:0,attempts:{},answers:{},help:{},comparisonSeen:false,submissionId:null,deals:{},activeCase:''},busy=false;
+const FIELDS=['reflection-input','fl-slider','sub-slider','grant-slider','fl-slider-s3','sub-slider-s3','grant-slider-s3','realized-state','junior-input','junior-answer','probability','probability-s3'];
+let state={stage:1,maxStage:1,practiceIndex:0,attempts:{},answers:{},help:{},deals:{},activeCase:''};
 const charts={};
 const cases=['','-s3'];
 const instruments=['fl','sub','grant'];
@@ -184,7 +181,7 @@ function renderSupportSummary(){renderComparisons();}
 function renderExtension(){const raw=$('junior-input').value,J=Number(raw);if(raw.trim()===''||!Number.isFinite(J)||J<0||J>=100){$('junior-results').textContent='Enter public junior capital from 0 to 99 USD M.';return;}const a=M.junior(J),b=M.junior(J,true);$('junior-results').textContent=`At J = $${fmt(J)}M, senior principal is $${fmt(a.senior)}M. Expected senior loss rate: baseline ${fmt(a.lossRate)}%. Stress ${fmt(b.lossRate)}%. Compare with 2% in both cases. This extension has no $20M slider cap so you can locate the threshold. Amounts above $20M exceed the original budget.`;}
 function checkJunior(){const v=M.parse($('junior-answer').value);$('junior-feedback').textContent=(Number.isFinite(v)&&Math.abs(v-2)<=.020001?'Correct. ':'Use the changing senior principal. ')+'At J = 50: 100 × 0.10 × (60 − 50)/(100 − 50) = 2%. This exceeds the original $20M public budget.';saveDraft();}
 function snapshot(){return {version:VERSION,...state,fields:Object.fromEntries(FIELDS.map(id=>[id,$(id).value]))};}
-function saveDraft(){if(demo)return;FINA3020Storage.setItem(KEY,JSON.stringify(snapshot()));$('draft-status').textContent=FINA3020Storage.available?'Saved on this device in this tab. Refresh is supported. Download a backup before closing the tab.':'Storage unavailable: draft exists only in this open page. Download a backup before leaving.';if(state.stage===5)updateReceipt();}
+function saveDraft(){if(demo)return;FINA3020Storage.setItem(KEY,JSON.stringify(snapshot()));$('draft-status').textContent=FINA3020Storage.available?'Progress is saved in this tab.':'Progress is available while this page is open.';if(state.stage===5)renderReflection();}
 function navigate(n){
  if(!Number.isInteger(n)||n<1||n>5)return;
  const error=n===4&&!demo?allocationError():'';
@@ -195,7 +192,7 @@ function navigate(n){
  $('game-message').textContent=error;
  state.stage=n;
  state.maxStage=Math.max(state.maxStage,n);
- if(n===4&&!demo){state.comparisonSeen=true;state.comparisonKey=comparisonKey();}
+ if(n===4&&!demo)state.comparisonKey=comparisonKey();
  show();
  saveDraft();
  window.scrollTo?.({top:0,behavior:'smooth'});
@@ -208,36 +205,16 @@ function show(){
  if(state.stage===2)renderPractice();
  if(state.stage===3){showDealCase(state.activeCase);renderOffers();}
  if(state.stage===4)renderComparisons();
- updateReceipt();
+ if(state.stage===5)renderReflection();
 }
-function requirements(){const missing=[],err=allocationError();if(err)missing.push(err);else if(state.comparisonKey!==comparisonKey())missing.push('Open Replay to review your current choices.');if(!$('reflection-input').value.trim())missing.push('Write your reflection.');return missing;}
-function credentialErrors(){const id=$('student-id-input').value.trim(),name=$('student-name-input').value.trim(),section=$('student-section-input').value;return [!/^\d{10}$/.test(id)?'Enter exactly 10 digits.':'',!name||name.length>160?'Enter your full name (up to 160 characters).':'',!['A','B','C'].includes(section)?'Select section A, B or C.':''];}
-function currentRecord(){return FINA3020Utils._readHistory().find(r=>r.submissionId===state.submissionId)||FINA3020Utils._readPending().find(r=>r.submissionId===state.submissionId);}
-function updateReceipt(){
- const r=currentRecord(), credentialIssues=credentialErrors(); ['student-id-error','student-name-error','student-section-error'].forEach((id,i)=>$(id).textContent=credentialIssues[i]);$('btn-submit-game').disabled=demo||busy||!!state.submissionId;$('retry-game').hidden=demo||!state.submissionId||!!r?.delivered;$('retry-game').disabled=busy;
- for(const id of FIELDS.slice(0,4))$(id).disabled=demo||!!state.submissionId;
- $('submission-fixes').innerHTML=demo||state.submissionId?'':(allocationError()?'<button class="btn btn-secondary" onclick="gameSession.navigate(4)">Review your offers</button>':state.comparisonKey!==comparisonKey()?'<button class="btn btn-secondary" onclick="gameSession.navigate(4)">Replay your offers</button>':'')+(!$('reflection-input').value.trim()?'<button class="btn btn-secondary" onclick="document.getElementById(\'reflection-input\').focus()">Write reflection</button>':'');
- $('submission-checklist').textContent=demo?'Demonstration only: submission is disabled.':state.submissionId?'This response has a stable submission identifier.':requirements().join(' ')||'Learning steps complete. Enter your name, 10-digit CUHK ID and section, then submit.';
- if(demo){$('submission-feedback').textContent='Demonstration does not create participation records.';return;}
- if(r?.delivered){transportNotice='';} if(transportNotice&&!state.submissionId)$('submission-feedback').textContent=transportNotice;
- if(r?.delivered)$('submission-feedback').textContent='Confirmed by the server. Receipt: '+r.receiptId+'. Saved at '+r.serverTimestamp+'. You can close this tab after saving a copy if desired.';
- else if(state.submissionId)$('submission-feedback').textContent=(transportNotice?transportNotice+' ':'')+(busy?'Submission in progress. ':'Submission status uncertain. ')+(FINA3020Storage.available?'A copy is saved in this tab. ':'A copy is held only in this open page. ')+'The server has not confirmed receipt. Retry the same submission or download a backup for the TA.';
- if(state.submissionId&&r){$('frozen-note').hidden=false;$('frozen-record').hidden=false;$('frozen-record').textContent=recordText(r);}
+function renderReflection(){
+ if(demo)return;
+ const error=allocationError(), needsReplay=state.comparisonKey!==comparisonKey();
+ $('reflection-status').textContent=error|| (needsReplay?'Open Replay to review your current offers before reflecting.':'Use the replay results to explain your recommendations.');
+ $('reflection-review').hidden=!error&&!needsReplay;
+ $('reflection-review').textContent=error?'Review your offers':'Replay your offers';
+ $('reflection-review').onclick=()=>navigate(error?3:4);
 }
-function recordText(r){const x=r||{...payload(),studentId:$('student-id-input').value,fullName:$('student-name-input').value,section:$('student-section-input').value};return ['FINA3020 Week 12 response', 'Status: '+(x.delivered?'confirmed by server':x.submissionId?'unconfirmed':'draft only. Not submitted'),'Submission ID: '+(x.submissionId||'not yet assigned'),'Receipt: '+(x.receiptId||'none'),'Name: '+x.fullName,'Student ID: '+x.studentId,'Section: '+x.section,'Time: '+(x.serverTimestamp||x.timestamp||'draft'),'Baseline G / S / H (USD M): '+[x.flS2,x.subS2,x.grantS2].join(' / '),'Stress G / S / H (USD M): '+[x.flS3,x.subS3,x.grantS3].join(' / '),'Reflection:',x.responseText||''].join('\n');}
-function payload(){const text=$('reflection-input').value;const data={mode:'Blended_Finance_Game',activityName:'Blended Finance',week:12,targetTab:'Blended_Finance',activityVersion:VERSION,comparisonVersion:COMPARISON_VERSION,recordType:'final',question:'Which package would you recommend in each case? Explain what changed your choice when the loan became riskier.',responseText:text,reflection:text,gameProgress:snapshot(),practiceReviewed:state.attempts,practiceAnswers:state.answers};for(const k of instruments){data[k+'S2']=$(k+'-slider').value;data[k+'S3']=$(k+'-slider-s3').value;}if(!allocationError()){data.baselineOutcome=decision();data.shockOutcome=decision('-s3');data.defaultProbabilityA=probability();data.defaultProbabilityB=probability('-s3');}return data;}
-async function submitGame(){
- if(demo||busy||state.submissionId)return;
- const missing=requirements();if(missing.length){$('game-message').textContent=missing.join(' ');$('submission-feedback').textContent=missing.join(' ');return;}
- if(!FINA3020Utils.setStudentCredentials(...FIELDS.slice(0,3).map(id=>$(id).value))){updateReceipt();$('submission-feedback').textContent='Correct the marked identity fields. Your answers are preserved.';const bad=credentialErrors().findIndex(Boolean);if(bad>=0)$(FIELDS[bad]).focus?.();return;}
- busy=true;$('game-message').textContent='';updateReceipt();
- try{const response=FINA3020Utils.recordResponse(payload());state.submissionId=response.submissionId;saveDraft();updateReceipt();await response.deliveryPromise;}
- catch(e){transportNotice='Unable to submit: '+e.message+'. Your answers remain here. Correct the issue and try again.';}
- finally{busy=false;updateReceipt();}
-}
-async function retry(){if(demo||busy||!state.submissionId)return;const r=FINA3020Utils._readPending().find(x=>x.submissionId===state.submissionId);if(!r){updateReceipt();return;}busy=true;updateReceipt();try{transportNotice='';await FINA3020Utils._deliver(r);}catch(e){transportNotice='Retry failed: '+e.message+'.';}finally{busy=false;updateReceipt();}}
-function downloadRecord(){const blob=new Blob([recordText(currentRecord())],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='FINA3020-Week12-response.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$('export-feedback').textContent='Response downloaded. A backup is not a server receipt. Share it privately with the TA if recovery is needed.';}
-async function copyRecord(){try{await navigator.clipboard.writeText(recordText(currentRecord()));$('export-feedback').textContent='Copied this response. Keep your identification private.';}catch(_){$('export-feedback').textContent='Clipboard access is unavailable. Use Download this response.';}}
 function start(){
  if(demo){
   $('demo-banner').hidden=false;
@@ -265,18 +242,16 @@ function start(){
      }
     }
    }
-  }catch(_){$('game-message').textContent='The saved draft could not be read. You can start again or use your downloaded backup.';}
- // Recover an acknowledgement even if a refresh happened just after recordResponse.
- if(!state.submissionId){const r=FINA3020Utils._readHistory().filter(x=>x.targetTab==='Blended_Finance'&&x.activityVersion===VERSION).pop();if(r){state.submissionId=r.submissionId;for(const id of FIELDS.slice(0,4))if(typeof r.gameProgress?.fields?.[id]==='string')$(id).value=r.gameProgress.fields[id];}}
+  }catch(_){$('game-message').textContent='The saved draft could not be read. You can start again.';}
  }
  const demoTarget=demo?(view==='example'?$('worked-example'):$(view)):null;
  if(demo&&view==='waterfall')$('realized-state').value='default';
  for(let ancestor=demoTarget;ancestor;ancestor=ancestor.parentElement){
      if(ancestor.tagName==='DETAILS')ancestor.open=true;
  }
- document.addEventListener('input',saveDraft);document.addEventListener('change',saveDraft);FINA3020Utils.onDeliveryChange(updateReceipt);show();saveDraft();
+ document.addEventListener('input',saveDraft);document.addEventListener('change',saveDraft);show();saveDraft();
  demoTarget?.scrollIntoView?.({block:'start',behavior:'instant'});
 }
-const gameSession={state,start,navigate,jump:navigate,save:saveDraft,retry,locked:()=>!!state.submissionId};
+const gameSession={state,start,navigate,jump:navigate,save:saveDraft};
 // Keep the exposed state reference current after a restored draft.
 document.addEventListener('DOMContentLoaded',()=>{start();gameSession.state=state;});

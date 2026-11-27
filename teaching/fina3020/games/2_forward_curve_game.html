@@ -5,16 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow, noarchive">
     <meta name="referrer" content="no-referrer">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'; worker-src 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'">
     <title>Forward Curve Explorer & Game | FINA3020 Week 2</title>
     <!-- Chart.js -->
     <script src="vendor/chart.umd-4.4.7.js"></script>
     <!-- Custom Design System & Shared Utils -->
     <link rel="stylesheet" href="css/design_system.css?v=20260914b">
-    <script src="js/common_utils.js?v=20261101-reliability"></script>
+    <script src="js/common_utils.js?v=20261127-practice"></script>
     <link rel="stylesheet" href="css/numeric_controls.css?v=20260909">
     <script src="js/numeric_controls.js?v=20260909" defer></script>
-    <link rel="stylesheet" href="css/mobile.css?v=20260909">
+    <link rel="stylesheet" href="css/mobile.css?v=20261127-practice">
     <style>
         .game-panel {
             border-color: var(--border-gold);
@@ -233,7 +233,7 @@
             .pair-pills { width: 100%; }
             .pair-pill { flex: 1 1 auto; text-align: center; }
         }
-        .identity-locked main { display: none; }
+
         [hidden] { display: none !important; }
         #baseline-note, #selected-answer { margin: .75rem 0; }
         #desk-hint summary { min-height: 44px; cursor: pointer; font-weight: 600; }
@@ -255,11 +255,14 @@
             .financial-table td::before { content: attr(data-label) ": "; font-weight: 600; color: var(--text-secondary); }
         }
     </style>
+<link rel="stylesheet" href="css/practice_notice.css">
 </head>
-<body class="identity-locked round-pending">
+<body class="round-pending">
+<p class="practice-notice" role="note"><strong>The deadline for participation credit has passed.</strong> You can still play these games to study.</p>
+
 <nav class="course-navigation" aria-label="Course games">
     <a href="./">← Game list</a>
-    <details><summary>Return to this game later</summary><p>Open this page in Safari or Chrome, then bookmark it or find it in your browser history. If your QR scanner opened an in-app window, use its menu to open in your browser. The game link stays the same. Keep this tab open until submissions are confirmed.</p></details>
+    <details><summary>Return to this game later</summary><p>Open this page in Safari or Chrome, then bookmark it or find it in your browser history. If your QR scanner opened an in-app window, use its menu to open in your browser. The game link stays the same.</p></details>
 </nav>
 
     <header class="app-header">
@@ -272,18 +275,11 @@
         </div>
         <div class="header-actions">
             <button class="btn btn-secondary" id="btn-projector-toggle" onclick="FINA3020Utils.toggleProjectorMode()" title="Toggle big screen projection mode (Press P)">📽️ Big Screen</button>
-            <button class="btn btn-gold" id="btn-student-id" onclick="FINA3020Utils.ensureStudentCredentials(true)">CUHK ID: Not Set</button>
-            <button class="btn btn-secondary" data-requires-identity disabled onclick="if (canPlay()) FINA3020Utils.exportResponsesCSV()">Export Responses (.csv)</button>
-            <button class="btn btn-secondary" data-requires-identity disabled onclick="resetToCurrentPair()">Reset Curve</button>
+            <button class="btn btn-secondary" onclick="resetToCurrentPair()">Reset Curve</button>
         </div>
     </header>
 
-    <div id="entry-gate" class="glass-panel" style="margin:1rem;">
-        <h2 class="panel-title">Enter your details to begin</h2>
-        <p>Enter your full name, 10-digit CUHK ID, and class section to unlock the game and hints.</p>
-        <button class="btn btn-gold" onclick="FINA3020Utils.ensureStudentCredentials(true)">Enter Name &amp; CUHK ID</button>
-    </div>
-    <main class="main-container" inert>
+    <main class="main-container">
 
         <!-- Sidebar Controls -->
         <aside class="controls-panel glass-panel">
@@ -293,11 +289,11 @@
             </div>
 
             <div class="pair-pills" role="tablist" aria-label="Select currency pair">
-                <button class="pair-pill active" id="pill-usd-hkd" onclick="if (canPlay()) selectPair('USD/HKD')">USD/HKD</button>
-                <button class="pair-pill" id="pill-eur-usd" onclick="if (canPlay()) selectPair('EUR/USD')">EUR/USD</button>
-                <button class="pair-pill" id="pill-gbp-usd" onclick="if (canPlay()) selectPair('GBP/USD')">GBP/USD</button>
-                <button class="pair-pill" id="pill-usd-jpy" onclick="if (canPlay()) selectPair('USD/JPY')">USD/JPY</button>
-                <button class="pair-pill" id="pill-custom" onclick="if (canPlay()) selectPair('CUSTOM')">Custom Pair</button>
+                <button class="pair-pill active" id="pill-usd-hkd" onclick="selectPair('USD/HKD')">USD/HKD</button>
+                <button class="pair-pill" id="pill-eur-usd" onclick="selectPair('EUR/USD')">EUR/USD</button>
+                <button class="pair-pill" id="pill-gbp-usd" onclick="selectPair('GBP/USD')">GBP/USD</button>
+                <button class="pair-pill" id="pill-usd-jpy" onclick="selectPair('USD/JPY')">USD/JPY</button>
+                <button class="pair-pill" id="pill-custom" onclick="selectPair('CUSTOM')">Custom Pair</button>
             </div>
 
             <p id="baseline-note" style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 0.75rem;">
@@ -450,7 +446,6 @@
                     <label class="control-label" for="reflection-input"><span>Exit Reflection (1 sentence): Why do forward points increase in magnitude as maturity T lengthens?</span></label>
                     <div style="display: flex; gap: 0.75rem; margin-top: 0.5rem; flex-wrap: wrap;">
                         <input type="text" id="reflection-input" placeholder="e.g. The interest rate differential compounds over more days, widening the cash-flow gap..." style="flex: 1; min-width: 250px; padding: 0.5rem 0.75rem; border-radius: 6px; border: 1px solid var(--border-color); background: rgba(0,0,0,0.25); color: white;">
-                        <button class="btn btn-gold" id="submit-reflection" onclick="handleSubmitReflection()">Record Response</button>
                     </div>
                 </div>
             </div>
@@ -572,61 +567,25 @@
 
         let practiceStarted = false;
         let predictionLocked = false;
-        let lockedResponse = null;
-        function canPlay() {
-            return /^\d{10}$/.test(FINA3020Utils.getStudentID()) && !!FINA3020Utils.getFullName().trim() &&
-                !!FINA3020Utils.getSection() && FINA3020Utils.isIdentityConfirmedForSession();
-        }
-        function syncEntryGate() {
-            const allowed = canPlay();
-            document.body.classList.toggle('identity-locked', !allowed);
-            document.querySelector('main').inert = !allowed;
-            document.getElementById('entry-gate').hidden = allowed;
-            document.querySelectorAll('[data-requires-identity]').forEach(button => button.disabled = !allowed);
-            updateStudentIDDisplay();
-        }
+
         function newRound() {
-            if (!canPlay()) {
-                FINA3020Utils.ensureStudentCredentials(true);
-                return;
-            }
+
             practiceStarted = true;
             startRound(activeRound, true);
         }
         function switchRound(roundNum) {
-            if (!canPlay()) {
-                FINA3020Utils.ensureStudentCredentials(true);
-                return;
-            }
+
             practiceStarted = true;
             startRound(roundNum, false);
         }
         function initApp() {
-            updateStudentIDDisplay();
             selectPair('USD/HKD');
             setupInputListeners();
             startRound(1, false);
-            syncEntryGate();
-            new MutationObserver(syncEntryGate).observe(document.body, { childList: true });
             document.getElementById('prediction-select').addEventListener('change', () => {
                 const select = document.getElementById('prediction-select');
                 document.getElementById('selected-answer').textContent = select.value ? 'Selected: ' + select.selectedOptions[0].textContent : '';
             });
-        }
-
-        function updateStudentIDDisplay() {
-            const btn = document.getElementById('btn-student-id');
-            const id = FINA3020Utils.getStudentID();
-            const name = FINA3020Utils.getFullName();
-            if (id) {
-                btn.textContent = name ? id + ' (' + name + ')' : 'CUHK ID: ' + id;
-                btn.classList.remove('btn-gold');
-                btn.classList.add('btn-secondary');
-            } else {
-                btn.textContent = 'CUHK ID: Not Set';
-                btn.classList.add('btn-gold');
-                btn.classList.remove('btn-secondary');
-            }
         }
 
         function selectPair(pairKey) {
@@ -659,7 +618,6 @@
         }
 
         function resetToCurrentPair() {
-            if (!canPlay()) return;
             selectPair(currentPairKey);
         }
 
@@ -811,7 +769,6 @@
         }
 
         function setViewMode(mode) {
-            if (!canPlay()) return;
             viewMode = mode;
             document.querySelectorAll('.view-btn').forEach(btn => btn.classList.remove('active'));
             const activeBtn = document.getElementById('view-' + mode);
@@ -1495,7 +1452,7 @@
         function startRound(roundNum, randomize = false) {
             activeRound = roundNum;
             predictionLocked = false;
-            lockedResponse = null;
+
             document.body.classList.add('round-pending');
             const badge = document.getElementById('curve-status-badge');
             if (badge) badge.style.display = 'none';
@@ -1504,8 +1461,6 @@
             document.getElementById('reflection-section').style.display = 'none';
             document.getElementById('reflection-input').value = '';
             document.getElementById('selected-answer').textContent = '';
-            document.getElementById('submit-reflection').disabled = false;
-            document.getElementById('submit-reflection').textContent = 'Record Response';
             document.getElementById('desk-hint').open = false;
 
             const debriefEl = document.getElementById('stepped-debrief');
@@ -1551,10 +1506,7 @@
         }
 
         function handleLockChoice() {
-            if (!canPlay()) {
-                FINA3020Utils.ensureStudentCredentials(true);
-                return;
-            }
+
             if (predictionLocked) return;
             const select = document.getElementById('prediction-select');
             const val = select.value;
@@ -1610,28 +1562,6 @@
                 fwdVal = (s * (1 + rq * 0.5) / (1 + rb * 0.5)).toFixed(5);
             }
 
-            lockedResponse = {
-                mode: 'Forward_Curve',
-                targetTab: 'Forward_Curve',
-                game: 'Forward_Curve_Explorer',
-                roundNumber: activeRound,
-                roundCompleted: activeRound,
-                question: document.getElementById('round-prompt').textContent.trim(),
-                challenge: currentConfig.title,
-                prediction: val,
-                answerText: chosen ? chosen.text : '',
-                correctAnswer: correctOpt ? correctOpt.val : '',
-                correctAnswerText: correctOpt ? correctOpt.text : '',
-                options: currentConfig.options.map(o => ({value: o.val, text: o.text})),
-                matched: !!(chosen && chosen.correct),
-                pair: currentConfig.pairKey,
-                spot: document.getElementById('input-spot').value,
-                forward: fwdVal,
-                rbase: document.getElementById('input-rbase').value,
-                rquote: document.getElementById('input-rquote').value,
-                days: fwdDays,
-                spreadBps: spreadVal
-            };
             predictionLocked = true;
             document.body.classList.remove('round-pending');
             const badge = document.getElementById('curve-status-badge');
@@ -1652,56 +1582,6 @@
             setForwardDebriefStep(1);
 
             document.getElementById('reflection-section').style.display = 'block';
-        }
-
-        async function handleSubmitReflection() {
-            if (!canPlay()) {
-                FINA3020Utils.ensureStudentCredentials(true);
-                return;
-            }
-            if (!predictionLocked) return;
-            const reflectionText = document.getElementById('reflection-input').value.trim();
-            if (!reflectionText) {
-                alert('Please enter your 1-sentence analytical reflection.');
-                return;
-            }
-
-            const creds = FINA3020Utils.getStudentID();
-            if (!creds) {
-                const ok = FINA3020Utils.ensureStudentCredentials(true);
-                if (!ok) return;
-            }
-
-            const submittedRound = lockedResponse;
-            const payload = {
-                ...submittedRound,
-                reflection: reflectionText,
-                exitReflection: reflectionText,
-                responseText: reflectionText
-            };
-
-            const submitBtn = document.getElementById('submit-reflection');
-            submitBtn.disabled = true;
-            submitBtn.textContent = 'Recording...';
-
-            try {
-                const res = FINA3020Utils.recordResponse(payload);
-                const delivered = await res.deliveryPromise;
-                if (lockedResponse !== submittedRound) return;
-                if (delivered) {
-                    alert('Response successfully submitted and recorded for participation!');
-                    submitBtn.textContent = 'Submitted \u2713';
-                    updateStudentIDDisplay();
-                } else {
-                    alert('Submission stored locally (offline/queued). Keep tab open to confirm.');
-                    submitBtn.textContent = 'Stored Locally';
-                }
-            } catch (err) {
-                console.error(err);
-                alert('Submission error: ' + err.message);
-                submitBtn.disabled = false;
-                submitBtn.textContent = 'Record Response';
-            }
         }
 
         document.addEventListener('DOMContentLoaded', initApp);

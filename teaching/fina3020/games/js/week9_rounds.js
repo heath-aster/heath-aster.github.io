@@ -1,6 +1,6 @@
 /* Portfolio Risk Committee: The Foundation's Ten Years (Week 9, 2026-10-27).
-   Rounds, scoreboard and recording. Model: week9_model.js (one year) and week9_years.js (ten years).
-   Completion and reflection earn participation; the score is feedback. */
+   Rounds and scoreboard. Model: week9_model.js (one year) and week9_years.js (ten years).
+   The score provides feedback on your decisions. */
 const $=id=>document.getElementById(id),M=PortfolioModel,T=TenYears,G=WEEK9_YEARS.game,PATH=WEEK9_YEARS.path;
 const pct=(v,d=1)=>(100*v).toFixed(d)+'%',signed=(v,d=1)=>(v<0?'−':'+')+Math.abs(100*v).toFixed(d)+'%';
 const hkm=(v,d=2)=>(v<0?'−':'')+'HKD '+Math.abs(v).toFixed(d)+'M',hkd=v=>'HKD '+Math.round(v*1e6).toLocaleString('en-US'),pts=v=>v.toFixed(2);
@@ -46,12 +46,12 @@ function meetingPanel(m){const [a,b]=BLOCKS[m];
  <div id="years-${m}"></div><div class="actions"><button class="primary" data-game-choice id="play-${m}" hidden onclick="playNext(${m})"></button></div><div id="block-note-${m}"></div>`;}
 function briefing(){return `<h3>Example: a Hong Kong charitable foundation</h3>
  <p>The foundation has HKD 100M. It promises HKD 4M of grants at the end of every year. You are its investment committee for ten years. The committee meets three times: at the start of Years 1, 4 and 7.</p>
- <div class="grid"><label>CUHK student ID<input id="student-id-input" inputmode="numeric" maxlength="10" autocomplete="off"></label><label>Full name<input id="student-name-input" autocomplete="name"></label><label>Section<select id="student-section-input"><option value="">Select section</option><option>A</option><option>B</option><option>C</option></select></label></div>
+
  <h3>Your five choices</h3><ul><li><strong>Equity share:</strong> 50%, 60% or 70% of the fund.</li><li><strong>HK share of equity:</strong> the rest is global equity, mostly USD assets. The HKD peg makes their currency risk small for this investor.</li><li><strong>Hedge ratio on JGBs:</strong> the rest of the fund, after equity and cash, is split equally between HKD bonds and Japanese government bonds (JGBs). A forward hedge can cover the JGBs’ JPY exposure.</li><li><strong>Cash reserve:</strong> HKD cash at 3%. It pays hedge settlements. A settlement larger than the reserve forces asset sales, which cost 3% of the amount sold in stress years and 0.2% in normal years.</li><li><strong>Global-equity fund:</strong> the same index through three funds with different fees, tax and trading hours.</li></ul>
  <h3>The score</h3><p class="big">Score = fund value after Year 10 + grants paid − penalties − analyst fees</p><ul><li>If the fund is below HKD 85M before a year’s grant, the board cuts that grant to HKD 2M. Each grant cut costs 5 points.</li><li>Each meeting whose policy breaks a board limit costs 2 points.</li><li>Each analyst answer you buy costs HKD 100,000 (0.1 point).</li></ul><p>One point equals HKD 1M. Everyone plays the same ten years. At the end you see how your plan does over 1,000 other possible ten-year paths.</p>
  <h3>Two types of year</h3><p>Each year is a normal year (85%) or a stress year (15%). The game adds the two cases together using their probabilities. The 5% value at risk (VaR) is a return threshold: 5% of years fall below it. ES is the average return in the worst 5% of years. Both are signed returns: a more negative number means a larger loss.</p>${chartBlock('intro','Example: 100% HKD bonds')}<p class="muted">The solid curve uses both types of year. The dashed curve is a single normal with the same mean and volatility. The shaded tail lies below the VaR line; the ES line sits further left.</p>`;}
 function luckPanel(){return `<p>Your three policies are replayed over 1,000 other ten-year paths, each drawn from the same model. The four benchmark desks play the same paths. Your realized score depends on the ten years everyone played. Your expected score depends only on your decisions.</p><div class="actions"><button class="primary" data-game-choice id="run-luck" onclick="runLuck()">Run 1,000 other ten-year paths</button></div><div id="luck-out" hidden><p id="tier" class="tier"></p>${chartBlock('hist','Your score over 1,000 ten-year paths')}<div id="luck-table"></div>${chartBlock('paths','Fund value on the common path · HKD millions')}<h3>Achievements</h3><ul id="achievements"></ul><p class="note">What this means: a good decision can meet a bad path, and a risky one can meet a lucky path. The expected score and the average of the worst 5% of paths judge the decision. Grant cuts appear in the bad paths, which a calm-year average hides.</p></div>`;}
-function debriefPanel(){return `${question('transfer')}<label for="exit-reflection">Name one decision that helped or hurt your score. Was the result mostly luck or mostly the decision? Use one number from the game, such as your expected score, a stress-year result or ES.<textarea id="exit-reflection" placeholder="Write at least two sentences in your own words."></textarea></label><p>Completion and reflection earn participation credit at any score.</p><div class="actions"><button class="primary" id="btn-submit-game" onclick="submitFinalResponse()">Submit participation reflection</button><button id="retry-game" hidden onclick="gameSession.retry()">Retry submission</button></div><p id="submission-feedback" role="status" aria-live="polite"></p>`;}
+function debriefPanel(){return `${question('transfer')}<label for="exit-reflection">Name one decision that helped or hurt your score. Was the result mostly luck or mostly the decision? Use one number from the game, such as your expected score, a stress-year result or ES.<textarea id="exit-reflection" placeholder="Write at least two sentences in your own words."></textarea></label>`;}
 function build(){
  $('steps').innerHTML=TITLES.map((t,i)=>`<button id="step-${i+1}" onclick="gameSession.jump(${i+1})">${i}. ${t}</button>`).join('');
  const panels=[briefing(),meetingPanel(0),meetingPanel(1),meetingPanel(2),luckPanel(),debriefPanel()];
@@ -59,14 +59,14 @@ function build(){
 }
 
 /* ---------- Actions ---------- */
-function setDraft(m,key,value){if(gameSession.locked()||g.policies[m])return;g.draft[key]=key==='wrapper'?value:Number(value);render();gameSession.save();}
-function checkAsk(id,m){if(gameSession.locked()||unlocked(id))return;const raw=$(`ask-input-${id}-${m}`).value;if(!raw.trim()||!Number.isFinite(Number(raw)))return message('Enter a number, or use the hint.');const entered=Number(raw),a=g.analyst[id]||(g.analyst[id]={attempts:[],correct:false,paid:false});a.attempts.push(entered);a.correct=Math.abs(entered-ASK[id].answer)<=ASK[id].tol;message('');render();gameSession.save();}
-function hintAsk(id){if(gameSession.locked())return;if(!g.hints.includes(id))g.hints.push(id);render();gameSession.save();}
-function payAsk(id){if(gameSession.locked()||unlocked(id))return;const a=g.analyst[id]||(g.analyst[id]={attempts:[],correct:false,paid:false});a.paid=true;render();gameSession.save();}
-function adopt(m){if(gameSession.locked()||g.policies[m]||g.policies.length!==m)return;g.policies[m]={...g.draft};message('');render();gameSession.save();}
-function chooseSale(v){if(gameSession.locked()||g.played>=G.event_year||!g.policies[0]||v==='global'&&WEEK9_YEARS.event.global[g.policies[0].wrapper]===null)return;g.sale=v;render();gameSession.save();}
-function commitAnswer(id){if(gameSession.locked()||g.answers[id])return;const input=document.querySelector(`input[name="${id}"]:checked`);if(!input)return message('Choose an answer first. A first attempt is enough.');const entered=Number(input.value);g.answers[id]={entered,correct:entered===Q[id].correct};message('');render();gameSession.save();}
-function playNext(m){if(gameSession.locked()||!g.policies[m])return;const next=g.played+1;if(next>BLOCKS[m][1])return;
+function setDraft(m,key,value){if(g.policies[m])return;g.draft[key]=key==='wrapper'?value:Number(value);render();gameSession.save();}
+function checkAsk(id,m){if(unlocked(id))return;const raw=$(`ask-input-${id}-${m}`).value;if(!raw.trim()||!Number.isFinite(Number(raw)))return message('Enter a number, or use the hint.');const entered=Number(raw),a=g.analyst[id]||(g.analyst[id]={attempts:[],correct:false,paid:false});a.attempts.push(entered);a.correct=Math.abs(entered-ASK[id].answer)<=ASK[id].tol;message('');render();gameSession.save();}
+function hintAsk(id){if(!g.hints.includes(id))g.hints.push(id);render();gameSession.save();}
+function payAsk(id){if(unlocked(id))return;const a=g.analyst[id]||(g.analyst[id]={attempts:[],correct:false,paid:false});a.paid=true;render();gameSession.save();}
+function adopt(m){if(g.policies[m]||g.policies.length!==m)return;g.policies[m]={...g.draft};message('');render();gameSession.save();}
+function chooseSale(v){if(g.played>=G.event_year||!g.policies[0]||v==='global'&&WEEK9_YEARS.event.global[g.policies[0].wrapper]===null)return;g.sale=v;render();gameSession.save();}
+function commitAnswer(id){if(g.answers[id])return;const input=document.querySelector(`input[name="${id}"]:checked`);if(!input)return message('Choose an answer first. A first attempt is enough.');const entered=Number(input.value);g.answers[id]={entered,correct:entered===Q[id].correct};message('');render();gameSession.save();}
+function playNext(m){if(!g.policies[m])return;const next=g.played+1;if(next>BLOCKS[m][1])return;
  if(next===G.event_year&&(!g.answers.navConcept||!g.sale))return message('Handle the closed-market day first: answer the question and choose a sale.');
  g.played=next;message('');render();gameSession.save();}
 
@@ -85,7 +85,7 @@ function eventBox(){const w=g.policies[0]?.wrapper||g.draft.wrapper,gc=WEEK9_YEA
  const globalLabel={'US-listed ETF':'Sell US-listed ETF units. <em>Not available: the US market is closed today.</em>','Ireland-domiciled ETF':'Sell Ireland-domiciled ETF units in London. The price already reflects the fall in US futures. Spread 0.15%.','HK-listed feeder fund':'Sell HK-listed feeder units at 3% below yesterday’s NAV. US futures are now 2.5% lower.'}[w];
  const sold=g.sale?`<table><caption>Cost relative to fair value on HKD 4M</caption><tbody><tr><th scope="row">Your global fund</th><td>${gc===null?'Not available today':hkd(gc)}</td></tr><tr><th scope="row">HK equities</th><td>${hkd(WEEK9_YEARS.event.hk_equity)}</td></tr></tbody></table><p class="note">You chose: ${g.sale==='global'?'global fund units':'HK equities'}, costing ${hkd(saleCost())}. The fund’s trading hours and domicile decide which assets can be sold cheaply on a stressed day. Selling HK equities lowers the home weight until the next rebalance.</p>`:'';
  return `<div class="event"><h3>Year 3 · An urgent day</h3><p>Year 3 starts badly. Today is a US market holiday; Hong Kong and London are open. The foundation must pay HKD 4M today for a committed project. This is part of the Year 3 grant, paid early. Your cash reserve stays for hedge settlements, so you sell assets.</p>${question('navConcept')}<div id="sale-choices" ${g.answers.navConcept?'':'hidden'}><fieldset class="choices"><legend>What do you sell?</legend><label class="option"><input data-game-choice type="radio" name="sale" value="global" ${gc===null?'disabled':''} onchange="chooseSale('global')">${globalLabel}</label><label class="option"><input data-game-choice type="radio" name="sale" value="hk" onchange="chooseSale('hk')">Sell HK equities. Spread 0.2%.</label></fieldset>${sold}</div></div>`;}
-function runLuck(){if(gameSession.locked()||g.luck||g.policies.length<3||g.played<G.years)return;
+function runLuck(){if(g.luck||g.policies.length<3||g.played<G.years)return;
  const mine=T.distribution(g.policies,saleCost(),fees()),official=scoreNow().score,bench={};
  for(const [name,c] of Object.entries(WEEK9_YEARS.benchmarks)){const ev=T.bestEventCost(c.wrapper),d=T.distribution([c,c,c],ev);bench[name]={official:T.run([c,c,c],PATH,ev).score,mean:d.mean,worst5_mean:d.worst5_mean,p_any_cut:d.p_any_cut};}
  const lo=-20,hi=300,w=20,bins=Array.from({length:(hi-lo)/w+2},()=>0);for(const s of mine.scores)bins[s<lo?0:s>=hi?bins.length-1:1+Math.floor((s-lo)/w)]++;
@@ -126,9 +126,9 @@ function histogram(){const L=g.luck,lo=-20,w=20,data=L.bins.map((n,i)=>({x:i===0
 
 /* ---------- Rendering ---------- */
 function renderScoreboard(){const s=scoreNow();$('scoreboard').innerHTML=`<div><span>Year</span><strong>${g.played} / 10</strong></div><div><span>Fund (M)</span><strong>${s.endValue.toFixed(1)}</strong></div><div><span>Grants (M)</span><strong>${s.grants.toFixed(0)}</strong></div><div class="wide"><span>Penalties + fees</span><strong>${pts(s.penalties+fees())}</strong></div><div class="score"><span>Score</span><strong>${pts(s.score)}</strong></div>`;}
-function renderQuestions(){for(const [id,q] of Object.entries(Q)){if(!$('lock-'+id))continue;const a=g.answers[id];$('feedback-'+id).textContent=a?(a.correct?'Your reasoning fits the model. ':'A useful point to revisit. ')+q.why:'';for(let i=0;i<q.options.length;i++){const el=$(id+'-'+i);el.checked=a?.entered===i;el.disabled=!!a||gameSession.locked();}$('lock-'+id).disabled=!!a||gameSession.locked();}}
-function renderMeeting(m){const done=!!g.policies[m],c=done?g.policies[m]:g.draft,s=M.stats(c),f=M.flags(s),locked=gameSession.locked();
- for(const k of KEYS)for(const input of document.querySelectorAll(`input[name="pol-${m}-${k}"]`)){input.checked=String(c[k])===input.value;input.disabled=done||locked||g.policies.length!==m;}
+function renderQuestions(){for(const [id,q] of Object.entries(Q)){if(!$('lock-'+id))continue;const a=g.answers[id];$('feedback-'+id).textContent=a?(a.correct?'Your reasoning fits the model. ':'A useful point to revisit. ')+q.why:'';for(let i=0;i<q.options.length;i++){const el=$(id+'-'+i);el.checked=a?.entered===i;el.disabled=!!a;}$('lock-'+id).disabled=!!a;}}
+function renderMeeting(m){const done=!!g.policies[m],c=done?g.policies[m]:g.draft,s=M.stats(c),f=M.flags(s);
+ for(const k of KEYS)for(const input of document.querySelectorAll(`input[name="pol-${m}-${k}"]`)){input.checked=String(c[k])===input.value;input.disabled=done||g.policies.length!==m;}
  $('calm-'+m).textContent=`Expected one-year return ${pct(s.mean,2)} · volatility ${pct(s.vol)}`;
  $('badges-'+m).innerHTML=`<span class="badge ${unlocked('stress')?(f.es?'ok':'revise'):''}">ES limit: ${unlocked('stress')?pct(s.es5)+(f.es?' · within':' · breaks the limit'):'locked'}</span><span class="badge ${unlocked('cash')?(f.cash?'ok':'revise'):''}">Cash limit: ${unlocked('cash')?pct(s.p_cashcall_gt_reserve)+(f.cash?' · within':' · breaks the limit'):'locked'}</span>`;
  for(const id of Object.keys(ASK)){const open=unlocked(id),a=g.analyst[id];$(`view-locked-${id}-${m}`).hidden=open;$(`view-open-${id}-${m}`).hidden=!open;
@@ -136,34 +136,26 @@ function renderMeeting(m){const done=!!g.policies[m],c=done?g.policies[m]:g.draf
   $(`ask-hint-${id}-${m}`).hidden=!g.hints.includes(id);
   if(open&&!$(`view-open-${id}-${m}`).querySelector('.answer-line'))$(`view-open-${id}-${m}`).insertAdjacentHTML('afterbegin',`<p class="muted answer-line">${a.correct?'Unlocked by your calculation: ':'Unlocked for HKD 100,000: '}${ASK[id].answer.toFixed(2)}. ${ASK[id].hint}</p>`);}
  if(unlocked('stress'))density('dens-'+m,s);if(unlocked('cost'))costView(m,c);if(unlocked('hedge'))hedgeView(m);if(unlocked('cash'))settlement('cash-'+m,c);
- $('adopt-'+m).disabled=done||locked||g.policies.length!==m;$('adopt-'+m).textContent=done?`Policy adopted for Years ${BLOCKS[m][0]}–${BLOCKS[m][1]}`:`Adopt this policy for Years ${BLOCKS[m][0]}–${BLOCKS[m][1]}`;
+ $('adopt-'+m).disabled=done||g.policies.length!==m;$('adopt-'+m).textContent=done?`Policy adopted for Years ${BLOCKS[m][0]}–${BLOCKS[m][1]}`:`Adopt this policy for Years ${BLOCKS[m][0]}–${BLOCKS[m][1]}`;
  const r=progress(),[a,b]=BLOCKS[m],cards=r.years.slice(a-1,Math.min(b,g.played)).map((rec,k)=>yearCard(a+k,rec));
  // The closed-market day comes after Year 2 and before Year 3 is played.
  if(m===0&&done&&g.played>=G.event_year-1)cards.splice(G.event_year-1,0,eventBox());
  $('years-'+m).innerHTML=cards.join('');
- if(m===0){renderQuestions();for(const input of document.querySelectorAll('input[name="sale"]')){input.checked=g.sale===input.value;if(g.played>=G.event_year||locked||input.value==='global'&&WEEK9_YEARS.event.global[g.policies[0].wrapper]===null)input.disabled=true;}}
- const next=g.played+1,btn=$('play-'+m);btn.hidden=!done||next>b||next<a;btn.textContent=`Play Year ${next}`;btn.disabled=locked;
+ if(m===0){renderQuestions();for(const input of document.querySelectorAll('input[name="sale"]')){input.checked=g.sale===input.value;if(g.played>=G.event_year||input.value==='global'&&WEEK9_YEARS.event.global[g.policies[0].wrapper]===null)input.disabled=true;}}
+ const next=g.played+1,btn=$('play-'+m);btn.hidden=!done||next>b||next<a;btn.textContent=`Play Year ${next}`;
  $('block-note-'+m).innerHTML=done&&g.played>=b?`<p class="note">Years ${a}–${b} are complete. Continue to the ${m<2?'next meeting':'results'}.</p>`:'';}
 function render(){renderScoreboard();renderQuestions();const n=gameSession.state.stage;
  if(n===1){const [mn,sn]=M.P.hkb.N,[ms,ss]=M.P.hkb.S;density('intro',{normal_mean:mn,normal_vol:sn,stress_mean:ms,stress_vol:ss,...M.distribution([[1-M.P.p_stress,mn,sn],[M.P.p_stress,ms,ss]])});}
  if(n>=2&&n<=4)renderMeeting(meetingOf(n));
- if(n===5){$('run-luck').disabled=!!g.luck||gameSession.locked();$('luck-out').hidden=!g.luck;if(g.luck){$('tier').textContent=tierText(g.luck.beaten)+` Expected score ${pts(g.luck.mean)}; common-path score ${pts(g.luck.official)}.`;$('achievements').innerHTML=g.luck.achievements.length?g.luck.achievements.map(a=>`<li>${a}</li>`).join(''):'<li>None this time. Try the ideas in the desk notes.</li>';histogram();}}}
+ if(n===5){$('run-luck').disabled=!!g.luck;$('luck-out').hidden=!g.luck;if(g.luck){$('tier').textContent=tierText(g.luck.beaten)+` Expected score ${pts(g.luck.mean)}; common-path score ${pts(g.luck.official)}.`;$('achievements').innerHTML=g.luck.achievements.length?g.luck.achievements.map(a=>`<li>${a}</li>`).join(''):'<li>None this time. Try the ideas in the desk notes.</li>';histogram();}}}
 
-/* ---------- Session and recording ---------- */
-const FIELDS=['student-id-input','student-name-input','student-section-input','exit-reflection'];
-const gameSession=FINA3020GameSession.create({tab:'Portfolio_Risk',stageCount:6,identity:FIELDS.slice(0,3),reflection:'exit-reflection',fields:FIELDS,getChoices:()=>g,setChoices:c=>{if(c&&c.v===2&&c.draft)g=c;},validate:n=>{
+/* ---------- Practice session ---------- */
+const FIELDS=['exit-reflection'];
+const gameSession=FINA3020GameSession.create({storageKey:'fina3020_practice_portfolio_years_v1',stageCount:6,fields:FIELDS,getChoices:()=>g,setChoices:c=>{if(c&&c.v===2&&c.draft)g=c;},validate:n=>{
  for(let m=0;m<3&&m<n-2;m++){if(!g.policies[m])return `Adopt a policy in ${TITLES[m+1]}.`;if(g.played<BLOCKS[m][1])return `Play Years ${BLOCKS[m][0]}–${BLOCKS[m][1]} first.`;}
  if(n>=6&&!g.luck)return 'Run the 1,000 paths in Luck or skill first.';return '';},onAfterShow:()=>render()});
-function payload(text){const s=scoreNow();return {mode:'Portfolio_Risk',activityName:'Portfolio Risk Committee: The Foundation’s Ten Years (Week 9)',week:9,question:'Run a foundation’s portfolio for ten years over three meetings; compare the realized score with the expected score over 1,000 paths.',
- policies:g.policies,policyStats:g.policies.map(c=>{const st=M.stats(c);return {mean:st.mean,vol:st.vol,es5:st.es5,es5_single_normal:st.es5_single_normal,p_cashcall_gt_reserve:st.p_cashcall_gt_reserve,passes:M.passes(st)};}),
- analyst:g.analyst,hintsOpened:g.hints,sale:g.sale,saleCost:saleCost(),answers:g.answers,
- years:s.years.map((y,i)=>({year:i+1,stress:PATH[i].stress,ret:y.portfolioReturn,settlement:y.settlement,forcedCost:y.forcedCost,grant:y.grant,end:y.end})),
- endValue:s.endValue,grants:s.grants,grantCuts:s.cuts,forcedSales:s.forcedSales,breaches:s.breaches,fees:fees(),score:s.score,
- expectedScore:g.luck?.mean,worst5Score:g.luck?.worst5_mean,pAnyCut:g.luck?.p_any_cut,benchmarks:g.luck?.bench,beaten:g.luck?.beaten,achievements:g.luck?.achievements,
- correctValues:{...Object.fromEntries(Object.entries(ASK).map(([k,a])=>[k,a.answer])),saleGlobal:WEEK9_YEARS.event.global,saleHK:WEEK9_YEARS.event.hk_equity},responseText:text,reflection:text};}
-function submitFinalResponse(){if(!g.answers.transfer)return message('Try the transfer question first.');const text=$('exit-reflection').value;if((text.match(/[^.!?。！？]+[.!?。！？]+|[^.!?。！？]+$/g)||[]).filter(s=>s.trim()).length<2)return message('Write at least two sentences. Name a decision and say whether luck or the decision drove the result.');return gameSession.submit(payload(text));}
 
-/* ---------- Projector screen (?screen=1): no session, no recording ---------- */
+/* ---------- Projector screen (?screen=1) ---------- */
 function projector(){$('game-root').innerHTML=`<div id="projector"><span class="eyebrow">CUHK FINA3020 · Week 9 · In-class game</span><h1>Portfolio Risk Committee: The Foundation’s Ten Years</h1><p class="big">You run a Hong Kong foundation’s HKD 100M for ten years. It pays HKD 4M of grants a year. Three meetings, ten years, one score.</p><ol><li>Briefing · 3 min</li><li>Meeting 1 and Years 1–3 · 8 min</li><li>Meeting 2 and Years 4–6 · 3 min</li><li>Meeting 3 and Years 7–10 · 3 min</li><li>Luck or skill · 3 min</li><li>Debrief and reflection · 3 min</li></ol><p class="muted">Open the game from the course game list or the QR code on the slide. Play on your own; your score is feedback only.</p><div id="timer">23:00</div><div class="actions"><button class="primary" onclick="timer(true)">Start / pause</button><button onclick="timer(false)">Reset to 23:00</button></div></div>`;}
 let timerLeft=1380,timerId=null;
 function timer(toggle){if(!toggle){clearInterval(timerId);timerId=null;timerLeft=1380;}else if(timerId){clearInterval(timerId);timerId=null;}else timerId=setInterval(()=>{timerLeft=Math.max(0,timerLeft-1);if(!timerLeft){clearInterval(timerId);timerId=null;}draw();},1000);

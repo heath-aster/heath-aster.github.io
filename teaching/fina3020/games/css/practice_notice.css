@@ -1,0 +1,12 @@
+p.practice-notice {
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0;
+    padding: .65rem 1rem;
+    border-bottom: 1px solid #a88c50;
+    background: #fff3d8;
+    color: #34260e;
+    font: 1rem/1.5 system-ui, sans-serif;
+    text-align: center;
+}
+main > .practice-notice { margin-bottom: 1rem; }

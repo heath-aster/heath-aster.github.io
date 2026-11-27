@@ -5,13 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow, noarchive">
     <meta name="referrer" content="no-referrer">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'; worker-src 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'">
     <title>CFO Hedge Meeting | FINA3020 CUHK</title>
     <!-- Chart.js -->
     <script src="vendor/chart.umd-4.4.7.js"></script>
     <!-- Custom Design System & Shared Utils -->
     <link rel="stylesheet" href="css/design_system.css">
-    <script src="js/common_utils.js?v=20261101-reliability"></script>
+    <script src="js/common_utils.js?v=20261127-practice"></script>
     <style>
         /* ------------------------------------------------------------------
            Page-scoped palette override.
@@ -48,23 +48,7 @@
            to the browser default (~13px) - smaller than the text around them,
            and below the 16px at which iOS Safari zooms the page on focus. */
         .input-field,
-        #cfoSectionSelect {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            font-size: 1rem;
-            padding: 0.6rem 0.7rem;
-            background: rgba(11, 14, 20, 0.8);
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            color: var(--text-primary);
-        }
-
         .input-field:focus,
-        #cfoSectionSelect:focus {
-            outline: none;
-            border-color: var(--cuhk-gold);
-            box-shadow: 0 0 10px rgba(218, 165, 32, 0.2);
-        }
-
         .reflection-textarea { height: 120px; }
 
         /* Left Sidebar & Vertical Stepper Styling */
@@ -492,12 +476,15 @@
     </style>
 <link rel="stylesheet" href="css/numeric_controls.css?v=20260909">
 <script src="js/numeric_controls.js?v=20260909" defer></script>
-<link rel="stylesheet" href="css/mobile.css?v=20260909">
+<link rel="stylesheet" href="css/mobile.css?v=20261127-practice">
+<link rel="stylesheet" href="css/practice_notice.css">
 </head>
 <body>
+<p class="practice-notice" role="note"><strong>The deadline for participation credit has passed.</strong> You can still play these games to study.</p>
+
 <nav class="course-navigation" aria-label="Course games">
     <a href="./">← Game list</a>
-    <details><summary>Return to this game later</summary><p>Open this page in Safari or Chrome, then bookmark it or find it in your browser history. If your QR scanner opened an in-app window, use its menu to open in your browser. The game link stays the same. Keep this tab open until submissions are confirmed.</p></details>
+    <details><summary>Return to this game later</summary><p>Open this page in Safari or Chrome, then bookmark it or find it in your browser history. If your QR scanner opened an in-app window, use its menu to open in your browser. The game link stays the same.</p></details>
 </nav>
 
     <header class="app-header">
@@ -509,8 +496,6 @@
             </div>
         </div>
         <div class="header-actions" style="display:flex; align-items:center; gap:0.75rem;">
-            <button class="btn btn-gold" id="btn-student-id" onclick="FINA3020Utils.ensureStudentCredentials(true)">Set Name & CUHK ID</button>
-            <button class="btn btn-secondary" onclick="FINA3020Utils.exportResponsesCSV()">Export Responses (.csv)</button>
         </div>
     </header>
 
@@ -573,7 +558,7 @@
                     <div class="step-num" id="step6-num">6</div>
                     <div class="step-details">
                         <div class="step-title">6. Exit Reflection</div>
-                        <div class="step-subtitle">Participation Credit</div>
+                        <div class="step-subtitle">Your Recommendation</div>
                     </div>
                     <div class="step-status" id="step6-status">&#128274; Locked</div>
                 </div>
@@ -602,25 +587,6 @@
                 <span class="badge badge-locked">90-Day Settlement</span>
             </div>
 
-            <div class="mobile-stack form-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
-                <div>
-                    <label style="display:block; margin-bottom:0.5rem; font-weight:600; color:var(--text-secondary); font-size:1rem;">Your 10-digit CUHK Student ID:</label>
-                    <input type="text" id="studentIdInput" inputmode="numeric" autocomplete="off" class="input-field" placeholder="e.g. 1155123456" style="width:100%; box-sizing:border-box;" required>
-                </div>
-                <div>
-                    <label style="display:block; margin-bottom:0.5rem; font-weight:600; color:var(--text-secondary); font-size:1rem;">Your full name (given name SURNAME):</label>
-                    <input type="text" id="studentNameInput" class="input-field" placeholder="e.g. Seon LOU; John CHAN" style="width:100%; box-sizing:border-box;">
-                </div>
-                <div>
-                    <label style="display:block; margin-bottom:0.5rem; font-weight:600; color:var(--text-secondary); font-size:1rem;">Course Section:</label>
-                    <select id="cfoSectionSelect" class="input-field" style="width:100%; box-sizing:border-box;" required>
-                        <option value="">-- Select Section --</option>
-                        <option value="A">Section A</option>
-                        <option value="B">Section B</option>
-                        <option value="C">Section C</option>
-                    </select>
-                </div>
-            </div>
 
             <div class="market-scenario-grid">
                 <div class="scenario-card">
@@ -1010,19 +976,19 @@
 
             <div style="margin-top:1.5rem; display:flex; gap:1rem; flex-wrap:wrap;">
                 <button class="btn" style="background:rgba(255,255,255,0.05); color:var(--text-secondary);" onclick="goToStage(4)">&larr; Back to Debrief</button>
-                <button class="btn btn-primary" style="flex:1;" onclick="goToStage(6)">Record This Mix &amp; Proceed to Exit Reflection &rarr;</button>
+                <button class="btn btn-primary" style="flex:1;" onclick="goToStage(6)">Proceed to Exit Reflection &rarr;</button>
             </div>
         </div>
 
-        <!-- STAGE 6: EXIT REFLECTION & PARTICIPATION -->
+        <!-- STAGE 6: EXIT REFLECTION -->
         <div class="glass-panel stage-panel" id="stage6-panel" style="display:none;">
             <h2 style="font-family:'Outfit'; color:var(--cuhk-gold-light); margin-bottom:0.5rem;">Stage 6: Individual Exit Reflection</h2>
             <p style="font-size:1.06rem; color:var(--text-secondary); margin-bottom:1.5rem;">
-                Submit your final 1-sentence reflection to earn full participation credit for Week 4 Game.
+                Write a one-sentence recommendation for the board.
             </p>
 
             <div style="background:rgba(19, 24, 34, 0.8); border:1px solid var(--border-color); border-radius:10px; padding:1rem; margin-bottom:1.25rem; font-size:1rem; color:var(--text-secondary);">
-                Mix you are submitting: <strong id="mixSummaryLine" style="color:var(--cuhk-gold-light);">100% forward, 0% put, 0% open</strong>
+                Your hedge mix: <strong id="mixSummaryLine" style="color:var(--cuhk-gold-light);">100% forward, 0% put, 0% open</strong>
             </div>
 
             <div style="background:rgba(19, 24, 34, 0.8); border:1px solid var(--border-color); border-radius:10px; padding:1.25rem; margin-bottom:1.5rem;">
@@ -1034,13 +1000,8 @@
 
             <div style="display:flex; gap:1rem; flex-wrap:wrap;">
                 <button class="btn" style="background:rgba(255,255,255,0.05); color:var(--text-secondary);" onclick="goToStage(5)">&larr; Back to Mix Lab</button>
-                <button id="submit-cfo-response" class="btn btn-primary" style="flex:2;" onclick="submitGameResponse()">Submit &amp; Save Participation Record</button>
-                <button class="btn" style="background:rgba(255,255,255,0.05); color:var(--text-secondary); flex:1;" onclick="FINA3020Utils.exportResponsesCSV()">Export History CSV</button>
             </div>
 
-            <div id="submissionAlert" role="status" aria-live="polite" style="display:none; margin-top:1rem; padding:1rem; border-radius:8px; background:var(--success-bg); border:1px solid var(--success); color:var(--success); font-size:1.06rem; text-align:center;">
-                Submission status will appear here.
-            </div>
         </div>
 
     </main>
@@ -1222,48 +1183,7 @@
             }
         }
 
-        /* The header "Set Name & CUHK ID" button and the Stage 1 fields are two
-           doors into the same record. Keep them in step, or a student who used
-           the header dialog is blocked by empty Stage 1 fields. */
-        function prefillIdentityInputs() {
-            const pairs = [
-                ['studentIdInput', FINA3020Utils.getStudentID()],
-                ['studentNameInput', FINA3020Utils.getFullName()],
-                ['cfoSectionSelect', FINA3020Utils.getSection()]
-            ];
-            pairs.forEach(([id, stored]) => {
-                const el = document.getElementById(id);
-                if (el && !el.value && stored) el.value = stored;
-            });
-        }
-
         function goToStage(stageNum) {
-            // Validate Student ID & Section if moving past stage 1
-            if (stageNum > 1) {
-                const idInput = document.getElementById('studentIdInput');
-                const nameInput = document.getElementById('studentNameInput');
-                const secInput = document.getElementById('cfoSectionSelect');
-
-                const sId = ((idInput && idInput.value.trim()) || FINA3020Utils.getStudentID() || '').trim();
-                const sName = ((nameInput && nameInput.value.trim()) || FINA3020Utils.getFullName() || '').trim();
-                const sec = ((secInput && secInput.value.trim()) || FINA3020Utils.getSection() || '').trim().toUpperCase();
-
-                if (!sId || !sName) {
-                    alert('Please enter your full name and 10-digit CUHK Student ID before proceeding.');
-                    return;
-                }
-                if (!sec || !['A', 'B', 'C'].includes(sec)) {
-                    alert('Please select a valid Course Section (Section A, B, or C).');
-                    return;
-                }
-
-                if (!FINA3020Utils.setStudentCredentials(sId, sName, sec)) {
-                    alert('Please check your full name, 10-digit CUHK ID, and section.');
-                    return;
-                }
-                prefillIdentityInputs();
-            }
-
             gameState.currentStage = stageNum;
             gameState.maxUnlockedStage = Math.max(gameState.maxUnlockedStage, stageNum);
 
@@ -1742,7 +1662,7 @@
             }
         }
 
-        /* Pure arithmetic: safe to call from the submit handler. */
+        /* Calculate the payoff for the chosen strategy. */
         function mixMetrics(mix) {
             const m = mix || gameState.hedgeMix;
             const step = 0.10;
@@ -1888,93 +1808,6 @@
             });
         }
 
-        let cfoSubmission = null;
-        let cfoSubmissionKey = '';
-        let cfoSending = false;
-
-        function showSubmissionStatus(message, confirmed = false) {
-            const box = document.getElementById('submissionAlert');
-            box.style.display = 'block';
-            box.style.background = confirmed ? 'var(--success-bg)' : 'var(--warning-bg)';
-            box.style.borderColor = confirmed ? 'var(--success)' : 'var(--warning)';
-            box.style.color = confirmed ? 'var(--success)' : 'var(--warning)';
-            box.innerText = message;
-        }
-
-        function refreshSubmissionReceipt() {
-            if (!cfoSubmission) return;
-            const receipt = FINA3020Utils._readHistory().find(row => row.submissionId === cfoSubmission.submissionId);
-            if (receipt && receipt.delivered) {
-                showSubmissionStatus('Response confirmed. Participation record saved. Receipt: ' + receipt.receiptId, true);
-            }
-        }
-
-        function submitGameResponse() {
-            if (cfoSending) return;
-            const reflection = document.getElementById('reflectionText').value.trim();
-            if (!reflection) {
-                alert('Please enter a 1-sentence reflection before submitting.');
-                return;
-            }
-
-            const sectionEl = document.getElementById('cfoSectionSelect');
-            const sectionVal = (sectionEl && sectionEl.value)
-                ? sectionEl.value
-                : (FINA3020Utils.getSection ? FINA3020Utils.getSection() : '');
-
-            const crashSlider = document.getElementById('cfoCrashProbSlider');
-            const crashParsed = crashSlider ? parseFloat(crashSlider.value) : NaN;
-
-            const payload = {
-                game: 'CFO_Hedge_Meeting',
-                targetTab: 'CFO_Hedge',
-                question: 'Identify FX exposure, choose a hedge, respond to the shock, and build a partial hedge mix.',
-                responseText: document.getElementById('reflectionText').value,
-                activityName: 'CFO Hedge Meeting',
-                scenario: { ...gameState },
-                visitedScenarios: { ...visitedStates },
-                crashProbability: isFinite(crashParsed) ? crashParsed / 100 : null,
-                week: 4,
-                section: sectionVal,
-                exposureType: gameState.exposureType,
-                selectedStrategy: gameState.selectedStrategy,
-                hedgeMix: { ...gameState.hedgeMix },
-                hedgeMixMetrics: mixMetrics(),
-                hedgeMixProbabilities: STATES.map(s => ({ state: s.key, probability: s.prob })),
-                executedPayoff: calculateExecutedPayoff(),
-                reflection: reflection
-            };
-
-            const key = JSON.stringify([payload, FINA3020Utils.getStudentID(), FINA3020Utils.getFullName(), FINA3020Utils.getSection()]);
-            const button = document.getElementById('submit-cfo-response');
-            try {
-                // A second tap retries the existing record, never inventing another ID.
-                if (!cfoSubmission || key !== cfoSubmissionKey) {
-                    cfoSubmission = FINA3020Utils.recordResponse(payload);
-                    cfoSubmissionKey = key;
-                }
-                const prior = FINA3020Utils._readHistory().find(row => row.submissionId === cfoSubmission.submissionId);
-                if (prior && prior.delivered) { refreshSubmissionReceipt(); return; }
-                cfoSending = true;
-                button.disabled = true;
-                button.innerText = 'Sending…';
-                showSubmissionStatus('Saving your response… When many students submit together, confirmation may take a few minutes. Keep this tab open; retries are automatic. You can export a copy while waiting.');
-                const pending = FINA3020Utils._readPending().find(row => row.submissionId === cfoSubmission.submissionId);
-                const delivery = pending ? FINA3020Utils._deliver(pending) : cfoSubmission.deliveryPromise;
-                delivery.then(confirmed => {
-                    if (confirmed) refreshSubmissionReceipt();
-                    else showSubmissionStatus('Not yet confirmed. Your response is saved in this tab. Tap Retry or export a copy for the TA; keep this tab open.');
-                }).catch(error => showSubmissionStatus('Not confirmed: ' + error.message + ' Keep this tab open and export a copy.'))
-                  .finally(() => {
-                      cfoSending = false;
-                      button.disabled = false;
-                      button.innerText = 'Submit / Retry Participation Record';
-                  });
-            } catch (error) {
-                showSubmissionStatus(error.message + ' Your reflection is still here. Check your details using Set Name & CUHK ID, then submit again.');
-            }
-        }
-
         function updateStage4Payoffs() {
             const ST = gameState.ST_shock || STATES[0].ST;
             const exercised = ST < gameState.strike;
@@ -2050,8 +1883,6 @@
             applyMix(gameState.hedgeMix.forward, gameState.hedgeMix.option);
             updateCfoProbability();
             updateStepperUI();
-            prefillIdentityInputs();
-            FINA3020Utils.onDeliveryChange(refreshSubmissionReceipt);
         });
     </script>
 </body>

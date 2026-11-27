@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow, noarchive">
     <meta name="referrer" content="no-referrer">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'; worker-src 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'">
     <title>Week 8: Project and Funding Committee | FINA3020 CUHK</title>
     <link rel="stylesheet" href="css/design_system.css">
-    <script src="js/common_utils.js?v=20261101-reliability"></script>
+    <script src="js/common_utils.js?v=20261127-practice"></script>
     <style>
         .app-container { width: 100%; min-height: 100vh; }
         .header-inner { max-width: 1050px; margin: 0 auto; width: 100%; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
@@ -38,12 +38,15 @@
     </style>
 <link rel="stylesheet" href="css/numeric_controls.css?v=20260909">
 <script src="js/numeric_controls.js?v=20260909" defer></script>
-<link rel="stylesheet" href="css/mobile.css?v=20260909">
-<link rel="stylesheet" href="css/game_session.css?v=20261004">
-<script src="js/game_session.js?v=20261101-reliability"></script>
+<link rel="stylesheet" href="css/mobile.css?v=20261127-practice">
+<link rel="stylesheet" href="css/game_session.css?v=20261127-practice">
+<script src="js/game_session.js?v=20261127-practice"></script>
+<link rel="stylesheet" href="css/practice_notice.css">
 </head>
-<body class="dark-theme"><nav class="course-navigation" aria-label="Course games"><a href="./">← Game list</a><details><summary>Return to this game later</summary><p>Bookmark this page in Safari or Chrome. Keep this tab open until your submission is confirmed.</p></details></nav>
-<div class="app-container"><header class="app-header"><div class="header-inner"><div><span class="cuhk-badge">CUHK FINA3020 · WEEK 8</span><h1 class="app-title">Project and Funding Committee</h1><p class="app-subtitle">Value a euro project for a US parent, test a policy shock, then choose how to fund it.</p></div><button class="btn btn-secondary" onclick="FINA3020Utils.exportResponsesCSV()">Export responses (.csv)</button></div></header>
+<body class="dark-theme">
+<p class="practice-notice" role="note"><strong>The deadline for participation credit has passed.</strong> You can still play these games to study.</p>
+<nav class="course-navigation" aria-label="Course games"><a href="./">← Game list</a><details><summary>Return to this game later</summary><p>Bookmark this page in Safari or Chrome.</p></details></nav>
+<div class="app-container"><header class="app-header"><div class="header-inner"><div><span class="cuhk-badge">CUHK FINA3020 · WEEK 8</span><h1 class="app-title">Project and Funding Committee</h1><p class="app-subtitle">Value a euro project for a US parent, test a policy shock, then choose how to fund it.</p></div></div></header>
 <main class="main-content">
 <nav class="stage-stepper" aria-label="Game stages">
  <button type="button" class="stepper-step" id="step-1" onclick="gameSession.jump(1)"><span class="step-num">1</span><span>Project</span></button>
@@ -56,11 +59,6 @@
 
 <section id="stage-1-panel" class="glass-panel" aria-labelledby="stage-1-title" style="display:block">
  <h2 id="stage-1-title" class="section-title">1. Value the project and choose an FX policy</h2>
- <div class="form-grid">
-  <label for="student-id-input">CUHK student ID<input class="input-field" id="student-id-input" inputmode="numeric" maxlength="10" placeholder="10 digits" autocomplete="off"></label>
-  <label for="student-name-input">Full name<input class="input-field" id="student-name-input" placeholder="Given name SURNAME" autocomplete="name"></label>
-  <label for="student-section-input">Section<select class="input-field" id="student-section-input"><option value="">Select section</option><option value="A">A</option><option value="B">B</option><option value="C">C</option></select></label>
- </div>
  <p class="description">A US parent considers a three-year project in the euro area. All subsidiary cash can be remitted, with no extra parent tax. The parent's required return on USD cash flows is 10%. Rates are USD per 1 EUR.</p>
  <div class="game-table-scroll"><table>
   <thead><tr><th scope="col">Year</th><th scope="col" class="num">EUR cash flow (M)</th><th scope="col" class="num">Expected spot E<sub>0</sub>[S<sub>t</sub>]</th><th scope="col" class="num">Forward F<sub>0,t</sub></th></tr></thead>
@@ -167,11 +165,9 @@
 
 <section id="stage-5-panel" class="glass-panel" aria-labelledby="stage-5-title" style="display:none">
  <h2 id="stage-5-title" class="section-title">5. Committee reflection</h2>
- <p class="description">Write two or three sentences in your own words. This counts for Week 8 participation.</p>
+ <p class="description">Write two or three sentences in your own words.</p>
  <label class="reflection-prompt" for="exit-reflection">How did the tax credit change the cost of the withholding tax, and why did the executable quotes change (or not change) your funding choice?</label>
  <textarea class="input-field" id="exit-reflection" rows="5" placeholder="Explain each effect and its cause."></textarea>
- <div class="game-actions"><button id="btn-submit-game" class="btn btn-primary" onclick="submitFinalResponse()">Submit reflection</button><button id="retry-game" class="btn btn-secondary" onclick="gameSession.retry()" hidden>Retry submission</button></div>
- <p id="submission-feedback" role="status" aria-live="polite"></p>
  <div class="game-actions"><button class="btn btn-secondary" onclick="gameSession.jump(4)">← Back</button></div>
  <aside class="game-explanation"><h3>What this means</h3><p>Project value depends on the cash that reaches the parent. Funding cost depends on the full debt service at prices the firm can actually trade.</p></aside>
 </section>
@@ -208,7 +204,7 @@ function paint(){
   ?'Correct. Financing costs enter the valuation once.':'Not quite. That route counts the financing cost twice or uses a rate that ignores project risk.';
  $('valuation-feedback').className='check-result '+(sel.valuationChoice==='once'?'ok':sel.valuationChoice?'no':'');
 }
-function choose(key,value){if(gameSession.locked()||!(key in sel))return;sel[key]=value;if(key==='fxPolicy'){checks[2]=null;$('check-2').textContent='';}paint();renderShockNote();renderSummary();}
+function choose(key,value){if(!(key in sel))return;sel[key]=value;if(key==='fxPolicy'){checks[2]=null;$('check-2').textContent='';}paint();renderShockNote();renderSummary();}
 
 function checkStage(n){
  const a=answers(), items={1:[['Unhedged NPV','npv-unhedged-input',a.npvUnhedged,TOL_NPV],['Hedged NPV','npv-hedged-input',a.npvHedged,TOL_NPV]],
@@ -240,8 +236,8 @@ function renderSummary(){
  $('committee-summary').textContent='Committee summary: '+(sel.fxPolicy==='hedged'?'hedged':'unhedged')+' project NPV '+num(sel.fxPolicy==='hedged'?a.npvHedged:a.npvUnhedged)+' before the shock, '+num(a.caseA)+' (Case A) and '+num(a.caseB)+' (Case B) after it. Funding at executable quotes: swap route '+num(a.swapExec,3)+'% versus local '+num(a.local,3)+'%.';
 }
 
-const FIELDS=['student-id-input','student-name-input','student-section-input','npv-unhedged-input','npv-hedged-input','npv-case-a-input','npv-case-b-input','swap-cost-input','exec-cost-input','exit-reflection'];
-const gameSession=FINA3020GameSession.create({tab:'Bank_Funding',identity:['student-id-input','student-name-input','student-section-input'],reflection:'exit-reflection',fields:FIELDS,
+const FIELDS=['npv-unhedged-input','npv-hedged-input','npv-case-a-input','npv-case-b-input','swap-cost-input','exec-cost-input','exit-reflection'];
+const gameSession=FINA3020GameSession.create({storageKey:'fina3020_practice_bank_funding_v1',fields:FIELDS,
  getChoices:()=>({...sel}),
  setChoices:c=>{for(const k of Object.keys(sel))sel[k]=typeof c[k]==='string'?c[k]:null;},
  validate:n=>{
@@ -258,15 +254,5 @@ const gameSession=FINA3020GameSession.create({tab:'Bank_Funding',identity:['stud
   return '';},
  onShow:()=>{paint();renderShockNote();renderSummary();}});
 
-function submitFinalResponse(){
- const a=answers(), grade=(id,target,tol)=>{const v=entered(id);return {entered:v,correct:v!==null&&Math.abs(v-target)<=tol};};
- return gameSession.submit({mode:'Project_Funding_Committee',activityName:'Project and Funding Committee (Week 8)',week:8,
-  question:'Value the euro project, test the remittance shock, and choose a funding route at mid and executable quotes.',
-  fxPolicy:sel.fxPolicy,baseDecision:sel.baseDecision,shockDecisionCaseA:sel.shockDecision,fundingChoiceMid:sel.fundingChoice,finalFundingChoice:sel.finalFunding,valuationChoice:sel.valuationChoice,valuationCorrect:sel.valuationChoice==='once',
-  npvUnhedged:grade('npv-unhedged-input',a.npvUnhedged,TOL_NPV),npvHedged:grade('npv-hedged-input',a.npvHedged,TOL_NPV),
-  npvCaseA:grade('npv-case-a-input',a.caseA,TOL_NPV),npvCaseB:grade('npv-case-b-input',a.caseB,TOL_NPV),
-  swapCostMid:grade('swap-cost-input',a.swapMid,TOL_RATE),swapCostExecutable:grade('exec-cost-input',a.swapExec,TOL_RATE),
-  solutionsOpened:[1,2,3,4].filter(n=>checks['solution'+n]),correctValues:a});
-}
 document.addEventListener("DOMContentLoaded",()=>gameSession.start());
 </script></body></html>
