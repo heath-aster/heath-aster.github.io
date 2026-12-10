@@ -33,7 +33,7 @@ I am an assistant professor in [the Department of Finance at the CUHK Business S
 **Abstract:** We show that when productive assets serve as collateral, firms under-insure before shocks. In our model, insurance uses debt capacity that would otherwise finance production ex ante, while payouts preserve net worth ex post. Higher output prices from aggregate losses let firms with surviving assets earn and borrow more, leading to a wider distribution of output and financing demand. We test these predictions around Brazil’s July 2021 frost using linked microdata on bank credit, interfirm payments, and crop insurance. Only 20% of coffee farmers were insured despite a 40% federal premium subsidy on eligible private policies. Two years after the frost, each percentage point of measured damage led to 1.3% less debt among uninsured farmers. Payments to input suppliers decreased with damage among uninsured farmers and rose among insured farmers. Debt maturity increased on impact for uninsured borrowers, with no significant response in interest rates or defaults in either group. Our quantification implies that recovery credit backed by damaged collateral substitutes poorly for insurance, and climate stress tests based on bank losses miss the costs borne by uninsured farmers.
 
 ## Carbon Market Design and Financing Clean Production
-*with Luis Alvarez, Victor Orestes, and Thiago Silva*
+*with Michel Alexandre, Luis Alvarez, Victor Orestes, and Thiago Silva*
 
 {% include selected-presentations.html project="cbio" %}
 
